@@ -751,8 +751,12 @@ export class Game {
       this.kind[i] = this.rnd.int(2) ? K.LINE_H : K.LINE_V;
       this.used++;
       const st = this.open();
-      if (this.record) st.made.push({ i, id: this.id[i], kind: this.kind[i], color: this.color[i], t: 0, conv: true });
-      this.fireOne(i, -1, 0.25);
+      // (the picture shows the move leaving the counter for this cell: 'bonus', then the button turns, then it goes off)
+      if (this.record) {
+        st.fx.push({ type: 'bonus', x: i % this.W, y: (i / this.W) | 0, t: 0, left: this.left });
+        st.made.push({ i, id: this.id[i], kind: this.kind[i], color: this.color[i], t: 0.2, conv: true });
+      }
+      this.fireOne(i, -1, 0.45);
       this.close();
       this.fall();
     }

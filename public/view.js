@@ -159,7 +159,9 @@ export function createView(hooks = {}) {
     else if (f.type === 'combo' || f.type === 'wave') parts.push({ x, y, at: time, life: 0.5, kind: 'wave', r: f.type === 'wave' ? 9 : 3, c: '#ffffff' });
     else if (f.type === 'hammer') parts.push({ x, y, at: time, life: 0.35, kind: 'wave', r: 1, c: '#ffe08a' });
   }
-  function float(text, x, y, color = '#fff') { floats.push({ text, x, y, color, at: time, life: 1 }); }
+  function float(text, x, y, color = '#fff', size = 0.62) { floats.push({ text, x, y, color, size, at: time, life: 1 }); }
+  // a spark from a point of the screen to another (a move left over flying from its counter to the board)
+  function spark(x, y, tx, ty) { parts.push({ kind: 'spark', x, y, tx, ty, at: time, life: 0.2 / speed }); }
 
   // ---------- the board's still layer: the table, the felt, the cells, the patches ----------
   function boardKey(c, patch) { return `${c.W}x${c.H}:${L.cell}:${Array.from(patch).join('')}`; }
@@ -434,6 +436,11 @@ export function createView(hooks = {}) {
         ctx.globalAlpha = 1;
         put(ctx, sp.fly[0], x, y, cell * (1 + 0.25 * Math.sin(q * Math.PI)), 1, Math.sin(time * 30) * 0.15);
         if (p.carry) put(ctx, spriteOf(sp, p.carry, 3, 0), x, y + cell * 0.35, cell * 0.6);
+      } else if (p.kind === 'spark') {
+        const k = ease(q), x = p.x + (p.tx - p.x) * k, y = p.y + (p.ty - p.y) * k, x0 = p.x + (p.tx - p.x) * Math.max(0, k - 0.25), y0 = p.y + (p.ty - p.y) * Math.max(0, k - 0.25);
+        ctx.globalAlpha = 0.9; ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = cell * 0.14; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = '#fffbe6'; ctx.beginPath(); ctx.arc(x, y, cell * 0.13, 0, TAU); ctx.fill();
       } else if (p.kind === 'ray') {
         ctx.globalAlpha = 0.9 * (1 - q); ctx.strokeStyle = p.c; ctx.lineWidth = cell * 0.12 * (1 - q * 0.5); ctx.lineCap = 'round';
         const k = ease(clamp01(q * 2));
@@ -444,7 +451,7 @@ export function createView(hooks = {}) {
     // words floating up: the chain, the finale's bonus
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     for (const f of floats) {
-      const q = clamp01((time - f.at) / f.life), size = cell * 0.62 * (q < 0.15 ? 0.6 + (0.4 * q) / 0.15 : 1);
+      const q = clamp01((time - f.at) / f.life), size = cell * (f.size || 0.62) * (q < 0.15 ? 0.6 + (0.4 * q) / 0.15 : 1);
       ctx.font = `900 ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
       ctx.globalAlpha = q < 0.6 ? 1 : 1 - (q - 0.6) / 0.4;
       const y = f.y - cell * 0.9 * ease(q);
@@ -466,7 +473,7 @@ export function createView(hooks = {}) {
   }
 
   return {
-    L, layout, setGame, play, bounce, update, draw, busy, lively, cellAt, float,
+    L, layout, setGame, play, bounce, update, draw, busy, lively, cellAt, float, spark,
     select: (i) => { select = i; }, get selected() { return select; }, setHint, clearHint: () => { hint = null; },
     cellXY: (i) => [cx(i), cy(i)], sprites: () => sp, table,
   };

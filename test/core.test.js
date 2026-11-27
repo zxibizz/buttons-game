@@ -263,3 +263,16 @@ test('boss: the casual bot shoos the first bosses away within their moves often 
     assert.ok(wins / R >= 0.4, `level ${n}: ${wins}/${R}`);
   }
 });
+
+test('finale: every move left over is shown leaving the counter (a bonus mark), one by one', () => {
+  const g = new Game({ ...levelAt(1), moves: 30 }, 5);
+  const r0 = rng(5);
+  while (!g.done && !g.lost) g.play(pick(g, 'greedy', r0.next));
+  assert.ok(g.done);
+  const left = g.left, f = g.finale();
+  assert.equal(f.bonus, left);
+  const marks = f.steps.filter((s) => s.type === 'clear').flatMap((s) => s.fx.filter((x) => x.type === 'bonus'));
+  assert.equal(marks.length, left);
+  assert.deepEqual(marks.map((m) => m.left), Array.from({ length: left }, (_, k) => left - 1 - k));
+  assert.equal(g.left, 0);
+});

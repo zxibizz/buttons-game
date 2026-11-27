@@ -91,6 +91,15 @@ const view = createView({
     else if (h.what === 'bossout') sfx.bossOut();
   },
   attack: () => sfx.attack(),
+  // the end of a won level: a move left over leaves the counter for the board, where it becomes a spool and coins
+  fx(f) {
+    if (f.type !== 'bonus' || !game) return;
+    const r = $('moves').getBoundingClientRect(), [x, y] = view.cellXY(f.y * game.W + f.x);
+    view.spark(r.left + r.width / 2, r.top + r.height / 2, x, y);
+    view.float('+' + COINS.perMove, x, y - view.L.cell * 0.2, '#ffe08a', 0.44);
+    $('movesN').textContent = String(Math.max(0, f.left));
+    sfx.coin();
+  },
   after(s, shown) { if (shown && shown.goals) hud(shown.goals, shown.left); },
 });
 const map = createMap({ sprites: () => view.sprites() });
