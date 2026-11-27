@@ -1,4 +1,4 @@
-// The page: screens, input, the progress between levels; the rules are in core.js, the board's picture in view.js,
+// The page: screens, input, the progress between levels (the map is the home screen: map.js); the rules are in core.js, the board's picture in view.js,
 // the levels' table in levels.js. The shell (window, canvas, sound, saving, updates, languages, settings) comes from kit/.
 //
 // A move: a button is pushed onto its neighbour with a finger (or tapped, then the neighbour tapped); a special is
@@ -16,8 +16,9 @@ import { addIcons } from './kit/icons.js';
 import { $, on, sheet, doneButton, langSheet, settingsSheet, anySheetOpen, versionLabel } from './kit/ui.js';
 import { perfStrip } from './kit/perf.js';
 import { Game, K, SPECIAL } from './core.js';
-import { levelAt, starsFor, COUNT, COINS, PRICE, BOOSTS_FROM, MORE_MOVES } from './level.js';
+import { levelAt, starsFor, COINS, PRICE, BOOSTS_FROM, MORE_MOVES } from './level.js';
 import { createView } from './view.js';
+import { createMap } from './map.js';
 import { goalSprite, spriteOf, drawScissors, drawCoin, drawButton, drawSpool, drawYarn, drawRainbow, drawButterfly, icon } from './art.js';
 import { hintMove } from './bot.js';
 import { sfx } from './sounds.js';
@@ -51,14 +52,16 @@ for (const img of document.querySelectorAll('img.coin')) img.src = coinURL;
 $('icScissors').src = icon(drawScissors, 96);
 $('pScissors').textContent = String(PRICE.scissors);
 $('pMore').textContent = String(PRICE.more);
-function goalIcon(k) {
-  if (!ICON[k]) {
-    const sp = view.sprites(), img = goalSprite(sp, k);
+// a goal's picture; the boss goal shows the boss of the level
+function goalIcon(k, boss = level && level.boss ? level.boss.type : 'cat') {
+  const key = k === 'boss' ? 'boss:' + boss : k;
+  if (!ICON[key]) {
+    const sp = view.sprites(), img = goalSprite(sp, k, boss);
     const cv = document.createElement('canvas'); cv.width = cv.height = 96;
     cv.getContext('2d').drawImage(img, 0, 0, 96, 96);
-    ICON[k] = cv.toDataURL();
+    ICON[key] = cv.toDataURL();
   }
-  return ICON[k];
+  return ICON[key];
 }
 
 // ---------- screen ----------
@@ -84,13 +87,19 @@ const view = createView({
     else if (h.what === 'patch') sfx.patch();
     else if (h.what === 'burr') sfx.burr();
     else if (h.what === 'out') sfx.thimble();
+    else if (h.what === 'boss') sfx.bossHit();
+    else if (h.what === 'bossout') sfx.bossOut();
   },
+  attack: () => sfx.attack(),
   after(s, shown) { if (shown && shown.goals) hud(shown.goals, shown.left); },
 });
+const map = createMap({ sprites: () => view.sprites() });
 const HUD_H = 76;
 function resize() {
   c = makeCanvas(document.body, c, { quality: quality.value });
   view.layout(c, win, HUD_H * win.ui);
+  map.layout(win);
+  map.focus(progress.level);
   dirty = true;
 }
 initShell({ resize });
@@ -114,7 +123,9 @@ loop((dt, now) => {
       if (m) view.setHint(m);
     }
   }
-  if (!(dirty || perf || (mode !== 'home' && mode !== 'start' && view.lively()))) return;
+  const onMap = mode === 'home' || mode === 'start';
+  if (onMap) map.update(dt);
+  if (!(dirty || perf || (onMap ? mode === 'home' && map.live() : view.lively()))) return;
   dirty = false;
   if (mode === 'home' || mode === 'start' || !game) drawHome();
   else view.draw(c);
@@ -259,6 +270,7 @@ function showHome() {
   $('homeStars').textContent = String(starsTotal());
   $('homeCoins').textContent = String(progress.coins);
   $('homeLevel').textContent = t('level', progress.level);
+  map.focus(progress.level);
   muffleMusic(false);
   updateHome();
 }
@@ -269,7 +281,8 @@ function showStart(n) {
   level = levelAt(n);
   mode = 'start';
   $('startTitle').textContent = t('level', n);
-  $('startHard').hidden = !level.hard;
+  $('startHard').hidden = !level.hard && !level.boss;
+  $('startHard').textContent = level.boss ? t('boss') : t('hard');
   const g = $('startGoals'); g.textContent = '';
   for (const [k, cnt] of level.goals) {
     const el = document.createElement('div'); el.className = 'goal';
@@ -311,6 +324,7 @@ function tipIcon(tip) {
     bomb: (ctx, S) => drawYarn(ctx, S, 2), rainbow: drawRainbow, combo: (ctx, S) => drawYarn(ctx, S, 0),
   }[tip];
   if (draw) return icon(draw, 96);
+  if (tip.startsWith('boss.')) return goalIcon('boss', tip.slice(5));
   const k = { patch: 'patch', patch2: 'patch', box: 'box', box2: 'box', box3: 'box', lock: 'lock', stone: 'stone', stone2: 'stone', burr: 'burr', thimble: 'thimble' }[tip];
   return goalIcon(k);
 }
@@ -352,7 +366,7 @@ function showWin() {
   mode = 'win';
   remove(RUN_KEY);
   const n = level.n, stars = starsFor(level, leftAtDone), first = !progress.wins[n];
-  const coins = COINS.base + COINS.perMove * (run.bonus || 0) + (first ? COINS.first : 0);
+  const coins = COINS.base + COINS.perMove * (run.bonus || 0) + (first ? COINS.first : 0) + (first && level.boss ? COINS.boss : 0);
   progress.coins += coins;
   progress.best[n] = Math.max(progress.best[n] || 0, stars);
   progress.wins[n] = (progress.wins[n] || 0) + 1;
@@ -410,46 +424,43 @@ on('btnPause', pause);
 on('btnResume', resume);
 on('btnHome', () => { saveRun(); showHome(); });   // the level stays on the table
 on('btnAgain', () => { remove(RUN_KEY); showStart(level.n); });
-on('btnNext', () => showStart(progress.level));
+// on from a win: the map, where the pin walks to the next level
+on('btnNext', () => { const won = level.n; showHome(); if (won + 1 === progress.level) { map.focus(won); map.walkTo(won, won + 1); map.focus(progress.level, false); sfx.step(); } });
 on('btnWinHome', showHome);
 on('btnRetry', () => { remove(RUN_KEY); showStart(level.n); });
 on('btnLoseHome', () => { remove(RUN_KEY); showHome(); });
 on('btnMore', moreMoves);
-on('btnLevels', () => levelsSheet());
 
-// ---------- the levels: every one played so far, and the next ----------
-function levelsSheet() {
-  const s = sheet('levelsSheet', { label: t('levels'), onClose: () => s.el.remove() });
-  const h = document.createElement('h2'); h.textContent = t('levels');
-  const grid = document.createElement('div'); grid.className = 'lvls';
-  const last = progress.level;
-  for (let n = 1; n <= Math.max(last, 1); n++) {
-    const b = document.createElement('button'), best = progress.best[n] || 0, lv = n <= COUNT + 1000 ? levelAt(n) : null;
-    b.innerHTML = `<span>${n}</span><small>${'★'.repeat(best)}</small>`;
-    if (n === last) b.classList.add('cur');
-    if (lv && lv.hard) b.classList.add('hard');
-    b.addEventListener('click', () => { s.close(); remove(RUN_KEY); showStart(n); });
-    grid.append(b);
-  }
-  s.card.append(h, grid, doneButton(() => s.close()));
-  s.show();
-  requestAnimationFrame(() => { const cur = grid.querySelector('.cur'); if (cur) cur.scrollIntoView({ block: 'center' }); });
-}
-
-// ---------- behind the menus: buttons and spools lying on the table ----------
-const SCATTER = [[0.1, 0.12, 0, 'b', -0.3], [0.88, 0.2, 1, 'b', 0.2], [0.08, 0.86, 2, 'b', 0.4], [0.9, 0.78, 3, 's', -0.5], [0.22, 0.93, 4, 'b', 0.1], [0.78, 0.95, 5, 'y', 0], [0.05, 0.5, 3, 'b', 0.2], [0.95, 0.5, 1, 'f', -0.2], [0.5, 0.06, 2, 'b', 0.6]];
+// ---------- the map (the home screen): dragged with a finger, a tap on an open level plays it ----------
 function drawHome() {
   if (!c) return;
-  const { ctx, dpr } = c, sp = view.sprites();
+  const { ctx, dpr } = c;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.globalAlpha = 1;
-  view.table(ctx, win.w, win.h);
-  const u = Math.min(win.w, win.h) * 0.16;
-  for (const [fx, fy, col, k, rot] of SCATTER) {
-    const img = k === 'b' ? sp.btn[col] : k === 's' ? sp.spoolV[col] : k === 'y' ? sp.yarn[col] : sp.fly[col];
-    ctx.save(); ctx.translate(fx * win.w, fy * win.h); ctx.rotate(rot); ctx.drawImage(img, -u / 2, -u / 2, u, u); ctx.restore();
-  }
+  map.draw(ctx, { best: progress.best });
 }
+function openLevel(n) {
+  const kept = load(RUN_KEY, 1, null);
+  if (kept && kept.n === n) { play(); return; }   // it is on the table: go on with it
+  remove(RUN_KEY);
+  showStart(n);
+}
+const onMapNow = (e) => mode === 'home' && !anySheetOpen() && !(e.target.closest && e.target.closest('button, a, .pill, input'));
+let mapPointer = null;
+document.addEventListener('pointerdown', (e) => {
+  if (!onMapNow(e) || mapPointer !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  mapPointer = e.pointerId;
+  map.down(e.clientX, e.clientY);
+});
+document.addEventListener('pointermove', (e) => { if (e.pointerId === mapPointer) map.move(e.clientX, e.clientY); });
+document.addEventListener('pointerup', (e) => {
+  if (e.pointerId !== mapPointer) return;
+  mapPointer = null;
+  const n = map.up(e.clientX, e.clientY);
+  if (n && mode === 'home') { sfx.tap(); openLevel(n); }
+});
+document.addEventListener('pointercancel', (e) => { if (e.pointerId === mapPointer) { mapPointer = null; map.up(-999, -999); } });
+document.addEventListener('wheel', (e) => { if (onMapNow(e)) map.wheel(e.deltaY); }, { passive: true });
 
 // ---------- settings: the hint switch and the tries per level ----------
 function statsSheet() {
@@ -507,4 +518,4 @@ initUpdate({ button: $('btnUpdate'), idle: () => mode === 'home' && !anySheetOpe
 versionLabel($('home'), VERSION);
 document.title = t('app.name');
 showHome();
-window.__buttons = { get mode() { return mode; }, get game() { return game; }, get level() { return level; }, progress, view, move, play, showStart, startLevel };   // for the browser checks
+window.__buttons = { get mode() { return mode; }, get game() { return game; }, get level() { return level; }, progress, view, map, move, play, showStart, startLevel, home: showHome };   // for the browser checks

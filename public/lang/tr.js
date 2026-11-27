@@ -19,7 +19,6 @@ export default {
   "chain.3": "Güzel!",
   "chain.5": "Harika!",
   "chain.7": "İnanılmaz!",
-  "levels": "Bölümler",
   "tool.scissors": "Makas: bir kareyi kes",
   "boost.bomb": "Bir yumak ile başla",
   "boost.rainbow": "Bir gökkuşağı düğme ile başla",
@@ -42,4 +41,8 @@ export default {
   "tip.stone2": "Koyu tenekeler iki vuruş ister.",
   "tip.burr": "Pıtrak almayan her hamleden sonra bir pıtrak bir düğmenin üstüne yayılır: yanında eşleştir.",
   "tip.thimble": "Yüksükleri aşağıdaki oklara kadar indir.",
+  "boss": "Patron!",
+  "tip.boss.cat": "Kedi yavrusunu kovala: tam altında eşleştir ve özel parçalarla vur. Birkaç hamlede bir düğüm atar.",
+  "tip.boss.mouse": "Fareyi kovala: tam altında eşleştir ve özel parçalarla vur. Birkaç hamlede bir düğmeleri kutulara koyar.",
+  "tip.boss.burr": "Pıtrak kralını kovala: tam altında eşleştir ve özel parçalarla vur. Birkaç hamlede bir pıtrak atar.",
 };

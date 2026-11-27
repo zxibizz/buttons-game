@@ -19,7 +19,6 @@ export default {
   "chain.3": "Joli !",
   "chain.5": "Merveilleux !",
   "chain.7": "Incroyable !",
-  "levels": "Niveaux",
   "tool.scissors": "Ciseaux : couper une case",
   "boost.bomb": "Commencer avec une pelote",
   "boost.rainbow": "Commencer avec un bouton arc-en-ciel",
@@ -42,4 +41,8 @@ export default {
   "tip.stone2": "Les boîtes foncées demandent deux coups.",
   "tip.burr": "Après chaque coup qui ne prend aucune bardane, une bardane pousse sur un bouton : aligne à côté.",
   "tip.thimble": "Fais descendre les dés à coudre jusqu'aux flèches en bas.",
+  "boss": "Boss !",
+  "tip.boss.cat": "Chasse le chaton : aligne juste sous lui et frappe-le avec des spéciaux. Tous les quelques coups, il fait des nœuds.",
+  "tip.boss.mouse": "Chasse la souris : aligne juste sous elle et frappe-la avec des spéciaux. Tous les quelques coups, elle range des boutons dans des boîtes.",
+  "tip.boss.burr": "Chasse le roi bardane : aligne juste sous lui et frappe-le avec des spéciaux. Tous les quelques coups, il lance une bardane.",
 };

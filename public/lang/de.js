@@ -19,7 +19,6 @@ export default {
   "chain.3": "Schön!",
   "chain.5": "Wunderbar!",
   "chain.7": "Unglaublich!",
-  "levels": "Level",
   "tool.scissors": "Schere: eine Zelle abschneiden",
   "boost.bomb": "Mit einem Wollknäuel beginnen",
   "boost.rainbow": "Mit einem Regenbogenknopf beginnen",
@@ -42,4 +41,8 @@ export default {
   "tip.stone2": "Dunkle Dosen brauchen zwei Treffer.",
   "tip.burr": "Nach jedem Zug ohne Klette wächst eine Klette auf einen Knopf: Bilde Reihen daneben.",
   "tip.thimble": "Bring die Fingerhüte nach unten zu den Pfeilen.",
+  "boss": "Boss!",
+  "tip.boss.cat": "Verscheuche das Kätzchen: Bilde Reihen direkt unter ihm und triff es mit Spezialteilen. Alle paar Züge macht es Knoten.",
+  "tip.boss.mouse": "Verscheuche die Maus: Bilde Reihen direkt unter ihr und triff sie mit Spezialteilen. Alle paar Züge packt sie Knöpfe in Schachteln.",
+  "tip.boss.burr": "Verscheuche den Klettenkönig: Bilde Reihen direkt unter ihm und triff ihn mit Spezialteilen. Alle paar Züge wirft er eine Klette.",
 };

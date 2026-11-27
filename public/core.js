@@ -5,7 +5,11 @@
 //   a button (one of the level's colours), a special made by a long match (each but the rainbow keeps a colour and
 //   is set off by a match of it), a box (1–3 layers, broken by a match next to it or a blast), a stone (1–2 layers,
 //   only a blast breaks it), a burr (taken by a match next to it or a blast; if a move takes none, one grows onto a
-//   neighbouring button), or a thimble (it only falls; taken at the bottom of its column).
+//   neighbouring button), a thimble (it only falls; taken at the bottom of its column), or a part of the boss.
+// A boss level has a boss over the board: a block of cells in a band above the play rows (new buttons come in from
+// under it). Every hit on one of its cells — a match next to it, a blast — costs it one of its hit points; at none it
+// leaves and the level is won. Every few moves it does its mischief: the kitten knots some buttons, the mouse packs
+// some into boxes, the burr king turns some into burrs (level.boss: { type: 'cat' | 'mouse' | 'burr', hp, every, count }).
 // Over a button there may be a thread knot (the lock): the button can't be moved and does not fall; a match of it
 // takes both, a blast only the knot. Under a cell there may be a patch (1–2 layers): it wears down when what is on it
 // is taken by a match or a blast, or a blast hits it bare.
@@ -21,12 +25,12 @@
 // Times (t) in the returned steps are seconds within a step, for the picture; the rules don't depend on them.
 
 export const MAX_W = 8, MAX_H = 10, MAX_COLORS = 6;
-export const K = { EMPTY: 0, BTN: 1, LINE_H: 2, LINE_V: 3, FLY: 4, BOMB: 5, RAINBOW: 6, BOX: 7, STONE: 8, BURR: 9, THIMBLE: 10 };
+export const K = { EMPTY: 0, BTN: 1, LINE_H: 2, LINE_V: 3, FLY: 4, BOMB: 5, RAINBOW: 6, BOX: 7, STONE: 8, BURR: 9, THIMBLE: 10, BOSS: 11 };
 export const SPECIAL = (k) => k >= K.LINE_H && k <= K.RAINBOW;
 const MOVABLE = (k) => (k >= K.BTN && k <= K.RAINBOW) || k === K.THIMBLE;
 const COLORED = (k) => k >= K.BTN && k <= K.BOMB;
 // the goals a level can have: a colour (c0…c5) or a kind of obstacle
-export const GOALS = ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'box', 'stone', 'burr', 'lock', 'patch', 'thimble'];
+export const GOALS = ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'box', 'stone', 'burr', 'lock', 'patch', 'thimble', 'boss'];
 const T_LINE = 0.035, T_BOMB = 0.06, T_FLY = 0.42, T_RAINBOW = 0.03, T_CHAIN = 0.05;
 
 // ---------- a seeded generator; its state is one number, saved with the game ----------
@@ -45,6 +49,7 @@ export function rng(seed) {
 // ---------- the level's shape: rows of characters, top first ----------
 //   .  a button        #  void           l  a locked button     H V F X R  a special (lines, fly, bomb, rainbow)
 //   b B D  a box of 1, 2, 3 layers      s S  a stone of 1, 2 layers       r  a burr        t  a thimble
+//   Z  a cell of the boss
 // An optional second grid of the same size gives the patches: 1 or 2 layers, '.' none.
 export function parseShape(tpl, mirror = false) {
   const rows = tpl.rows.map((r) => (mirror ? [...r].reverse().join('') : r));
@@ -60,7 +65,7 @@ export function parseShape(tpl, mirror = false) {
 }
 
 export class Game {
-  // level: { shape, colors, goals: [[kind, n?]...], moves, thimbles? }; shape as parseShape() returns
+  // level: { shape, colors, goals: [[kind, n?]...], moves, thimbles?, boss? }; shape as parseShape() returns
   constructor(level, seed, { record = true } = {}) {
     this.level = level;
     this.record = record;
@@ -98,9 +103,12 @@ export class Game {
       else if (ch === 's' || ch === 'S') { this.kind[i] = K.STONE; this.hp[i] = ch === 's' ? 1 : 2; }
       else if (ch === 'r') { this.kind[i] = K.BURR; this.hp[i] = 1; }
       else if (ch === 't') { this.kind[i] = K.THIMBLE; this.thimblesMade++; }
+      else if (ch === 'Z') { this.kind[i] = K.BOSS; }
       else throw new Error(`unknown cell '${ch}'`);
       this.id[i] = this.nextId++;
     }
+    const b = level.boss;
+    this.boss = b ? { type: b.type, hp: b.hp, max: b.hp, every: b.every, count: b.count, timer: b.every } : null;
     this.findEdges();
     this.fillColors();
     // the goals: obstacles count what the shape has, unless the level says how many (thimbles come over time)
@@ -114,7 +122,7 @@ export class Game {
     for (let i = 0; i < this.N; i++) {
       if (!this.mask[i]) continue;
       const x = i % W, y = (i / W) | 0;
-      this.top[i] = y === 0 || !this.mask[i - W] ? 1 : 0;
+      this.top[i] = y === 0 || !this.mask[i - W] || this.kind[i - W] === K.BOSS ? 1 : 0;   // (from under the boss too)
       this.bottom[i] = y === H - 1 || !this.mask[i + W] ? 1 : 0;
     }
   }
@@ -130,6 +138,7 @@ export class Game {
       else if (k === 'patch' && this.patch[i]) n++;
       else if (k === 'thimble' && this.kind[i] === K.THIMBLE) n++;
     }
+    if (k === 'boss') return this.boss ? this.boss.hp : 0;
     return n;
   }
 
@@ -155,6 +164,7 @@ export class Game {
       mask: a(this.mask), kind: a(this.kind), color: a(this.color), hp: a(this.hp), lock: a(this.lock), patch: a(this.patch), id: a(this.id),
       moves: this.moves, used: this.used, extra: this.extra, shuffles: this.shuffles, done: this.done, stuck: this.stuck,
       thimblesMade: this.thimblesMade, sinceThimble: this.sinceThimble || 0, goals: this.goals.map((g) => ({ ...g })),
+      boss: this.boss ? { ...this.boss } : null,
     };
   }
   static from(o, level, opts) {
@@ -166,6 +176,7 @@ export class Game {
     g.mask = Uint8Array.from(o.mask); g.kind = Int8Array.from(o.kind); g.color = Int8Array.from(o.color);
     g.hp = Int8Array.from(o.hp); g.lock = Int8Array.from(o.lock); g.patch = Int8Array.from(o.patch); g.id = Int32Array.from(o.id);
     g.goals = o.goals.map((x) => ({ ...x }));
+    g.boss = o.boss ? { ...o.boss } : null;
     g.findEdges();
     return g;
   }
@@ -177,6 +188,7 @@ export class Game {
     g.rnd = rng(0); g.rnd.s = seed == null ? this.rnd.s : seed >>> 0;
     for (const k of ['kind', 'color', 'hp', 'lock', 'patch', 'id']) g[k] = this[k].slice();
     g.goals = this.goals.map((x) => ({ ...x }));
+    g.boss = this.boss ? { ...this.boss } : null;
     return g;
   }
 
@@ -292,7 +304,7 @@ export class Game {
   checkDone() { if (!this.done && this.goals.every((g) => g.got >= g.n)) this.done = true; }
 
   snap() {
-    return { kind: this.kind.slice(), color: this.color.slice(), hp: this.hp.slice(), lock: this.lock.slice(), patch: this.patch.slice(), id: this.id.slice(), goals: this.goals.map((g) => g.got), left: this.left };
+    return { kind: this.kind.slice(), color: this.color.slice(), hp: this.hp.slice(), lock: this.lock.slice(), patch: this.patch.slice(), id: this.id.slice(), goals: this.goals.map((g) => g.got), left: this.left, boss: this.boss ? { hp: this.boss.hp, timer: this.boss.timer } : null };
   }
 
   // the clear step being built: what is hit, when, and what the specials draw
@@ -345,7 +357,22 @@ export class Game {
       this.take(i, t, 'stone'); this.goal('stone'); this.wear(i, t); this.clearCell(i);
     } else if (k === K.BURR) {
       this.take(i, t, 'burr'); this.goal('burr'); this.burrTaken = true; this.wear(i, t); this.clearCell(i);
+    } else if (k === K.BOSS) {
+      this.hurt(i, t);
     }
+  }
+  // the boss loses a hit point; at none it leaves the board
+  hurt(i, t) {
+    const b = this.boss, st = this.cur;
+    if (!b || b.hp <= 0) return;
+    b.hp--;
+    this.goal('boss');
+    if (this.record) st.hits.push({ i, t, what: 'boss', left: b.hp });
+    if (b.hp > 0) return;
+    const t1 = t + 0.25;
+    if (t1 > st.end) st.end = t1;
+    for (let j = 0; j < this.N; j++) if (this.kind[j] === K.BOSS) { this.take(j, t1, 'bossout'); this.clearCell(j); }
+    this.findEdges();
   }
   take(i, t, what) { if (this.record) this.cur.hits.push({ i, t, what, id: this.id[i], kind: this.kind[i], color: this.color[i] }); }
   wear(i, t) {
@@ -411,6 +438,7 @@ export class Game {
     if (k === K.BOX && want('box')) v += 3 + (this.hp[i] === 1 ? 1 : 0);
     if (k === K.STONE && want('stone')) v += 4;
     if (k === K.BURR) v += want('burr') ? 4 : 2;
+    if (k === K.BOSS) v += 5;
     if (k === K.BTN && want('c' + this.color[i])) v += 1;
     if (want('thimble')) {   // under a thimble: it falls
       const W = this.W;
@@ -496,7 +524,8 @@ export class Game {
   }
 
   // ---------- after a move: matches, falling, again until still ----------
-  settle(moved, { grow = true } = {}) {
+  // turn: a move was made (not the scissors) — burrs may grow and the boss counts it
+  settle(moved, { turn = true } = {}) {
     let landed = moved;
     for (let round = 0; round < 60; round++) {
       const groups = this.findGroups();
@@ -507,8 +536,9 @@ export class Game {
       if (!groups.length && !fell.length && !out) break;
       landed = fell;
     }
-    if (grow && !this.burrTaken) this.grow();
+    if (turn && !this.burrTaken) this.grow();
     this.checkDone();
+    if (turn && !this.done && this.boss && this.boss.hp > 0 && --this.boss.timer <= 0) { this.attack(); this.boss.timer = this.boss.every; }
     if (!this.done && this.left > 0 && !this.hasMove()) this.shuffle();
   }
 
@@ -671,6 +701,26 @@ export class Game {
     if (g) g.n++;
   }
 
+  // the boss's mischief: some loose buttons (not where new ones come in) get knotted, or become boxes or burrs
+  attack() {
+    const b = this.boss, cells = [], from = [];
+    for (let i = 0; i < this.N; i++) {
+      if (this.kind[i] === K.BOSS) from.push(i);
+      else if (this.kind[i] === K.BTN && !this.lock[i] && !this.top[i]) cells.push(i);
+    }
+    const to = [];
+    for (let k = 0; k < b.count && cells.length; k++) to.push(cells.splice(this.rnd.int(cells.length), 1)[0]);
+    if (!to.length) return;
+    const rec = this.record && this.steps;
+    if (rec) this.steps.push({ type: 'attack', what: b.type, from, to });
+    for (const j of to) {
+      if (b.type === 'cat') this.lock[j] = 1;
+      else if (b.type === 'mouse') { this.kind[j] = K.BOX; this.color[j] = -1; this.hp[j] = 1; }
+      else { this.kind[j] = K.BURR; this.color[j] = -1; this.hp[j] = 1; }
+    }
+    if (rec) this.steps[this.steps.length - 1].snap = this.snap();
+  }
+
   // no move left: the loose buttons are mixed until there is a move and no match
   shuffle() {
     const cells = [];
@@ -730,7 +780,7 @@ export class Game {
     this.open();
     this.hit(i, 'blast', 0);
     if (this.record) this.cur.fx.push({ type: 'hammer', x: i % this.W, y: (i / this.W) | 0, t: 0 });
-    this.settle([], { grow: false });   // no move was made: no burr grows
+    this.settle([], { turn: false });   // no move was made: no burr grows, the boss does not count it
     return this.end();
   }
   // moves bought after the level was lost; a board left with no move is mixed (its steps returned for the picture)

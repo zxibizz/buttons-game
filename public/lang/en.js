@@ -20,7 +20,6 @@ export default {
   "chain.3": "Nice!",
   "chain.5": "Wonderful!",
   "chain.7": "Incredible!",
-  "levels": "Levels",
   "tool.scissors": "Scissors: snip one cell",
   "boost.bomb": "Start with a ball of yarn",
   "boost.rainbow": "Start with a rainbow button",
@@ -43,4 +42,8 @@ export default {
   "tip.stone2": "Dark tins take two hits.",
   "tip.burr": "After every move that takes no burr, a burr grows onto a button: match next to them.",
   "tip.thimble": "Bring the thimbles down to the arrows at the bottom.",
+  "boss": "Boss!",
+  "tip.boss.cat": "Shoo the kitten away: match buttons right under it and hit it with specials. Every few moves it ties knots.",
+  "tip.boss.mouse": "Shoo the mouse away: match buttons right under it and hit it with specials. Every few moves it packs buttons into boxes.",
+  "tip.boss.burr": "Shoo the burr king away: match buttons right under him and hit him with specials. Every few moves he throws a burr.",
 };

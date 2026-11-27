@@ -19,7 +19,6 @@ export default {
   "chain.3": "Ładnie!",
   "chain.5": "Cudownie!",
   "chain.7": "Niesamowite!",
-  "levels": "Poziomy",
   "tool.scissors": "Nożyczki: wytnij jedno pole",
   "boost.bomb": "Zacznij z kłębkiem",
   "boost.rainbow": "Zacznij z tęczowym guzikiem",
@@ -42,4 +41,8 @@ export default {
   "tip.stone2": "Ciemne puszki potrzebują dwóch uderzeń.",
   "tip.burr": "Po każdym ruchu bez zdjęcia rzepu rzep przyrasta na guzik: układaj obok niego.",
   "tip.thimble": "Sprowadź naparstki w dół, do strzałek pod planszą.",
+  "boss": "Boss!",
+  "tip.boss.cat": "Przegoń kotka: układaj guziki tuż pod nim i uderzaj go specjalnymi. Co kilka ruchów wiąże supełki.",
+  "tip.boss.mouse": "Przegoń myszkę: układaj guziki tuż pod nią i uderzaj ją specjalnymi. Co kilka ruchów chowa guziki do pudełek.",
+  "tip.boss.burr": "Przegoń króla rzepów: układaj guziki tuż pod nim i uderzaj go specjalnymi. Co kilka ruchów rzuca rzep.",
 };

@@ -1,7 +1,7 @@
 // The drawings: every thing on the board drawn by code into a sprite of S × S device pixels, once per size.
 // The theme is a sewing box: buttons of six shapes and colours (told apart by shape too, not only colour), spools of
 // thread (lines), butterfly brooches (flies), balls of yarn (bombs), a rainbow button; little boxes with ribbons,
-// tins, thread knots, burrs, thimbles; fabric patches under the cells.
+// tins, thread knots, burrs, thimbles; fabric patches under the cells; the bosses (a kitten, a mouse, the burr king).
 import { K } from './core.js';
 
 export const COLORS = ['#e8505b', '#f5bd2f', '#4fb35a', '#3f8ee0', '#9a62d6', '#f07f2e'];
@@ -309,6 +309,14 @@ export function makeSprites(S) {
   sp.knot = sprite(S, (ctx) => drawKnot(ctx, S));
   sp.burr = sprite(S, (ctx) => drawBurr(ctx, S));
   sp.thimble = sprite(S, (ctx) => drawThimble(ctx, S));
+  // the bosses: 4 × 2 cells on the board, and their heads alone
+  sp.boss = {}; sp.face = {};
+  for (const type of BOSS_TYPES) {
+    const cv = document.createElement('canvas'); cv.width = S * 4; cv.height = S * 2;
+    const ctx = cv.getContext('2d'); ctx.translate(S * 2, S); drawBoss(ctx, type, S * 4, S * 2);
+    sp.boss[type] = cv;
+    sp.face[type] = sprite(S * 2, (c) => drawBossFace(c, type, S * 0.72));
+  }
   return sp;
 }
 
@@ -330,8 +338,9 @@ export function spriteOf(sp, kind, color, hp) {
 }
 
 // a goal's picture (for the goal chips): 'c3', 'box'…
-export function goalSprite(sp, k) {
+export function goalSprite(sp, k, bossType = 'cat') {
   if (k[0] === 'c') return sp.btn[Number(k.slice(1))];
+  if (k === 'boss') return sp.face[bossType];
   return { box: sp.box[0], stone: sp.tin[0], burr: sp.burr, lock: sp.knot, patch: sp.patch[0], thimble: sp.thimble }[k];
 }
 
@@ -367,3 +376,100 @@ export function drawCoin(ctx, S) {
   ctx.strokeStyle = '#a87400'; ctx.lineWidth = S * 0.05; ctx.beginPath(); ctx.arc(0, 0, r * 0.72, 0, TAU); ctx.stroke();
   holes(ctx, S, 4, '#d9a400', false);
 }
+
+// ---------- the bosses: a kitten (it knots buttons), a mouse (it packs them into boxes), the burr king ----------
+// the head alone, around (0, 0), of radius r (the goal chip, the map)
+export function drawBossFace(ctx, type, r) {
+  const eye = (x, y, s, look = 0) => {
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(x, y, s, s * 1.15, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(x + look, y + s * 0.15, s * 0.55, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + look - s * 0.2, y - s * 0.1, s * 0.2, 0, TAU); ctx.fill();
+  };
+  if (type === 'cat') {
+    const body = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.1);
+    body.addColorStop(0, '#ffc98a'); body.addColorStop(1, '#ef8f3a');
+    ctx.fillStyle = '#ef8f3a';
+    for (const sgn of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sgn * r * 0.95, -r * 0.25); ctx.lineTo(sgn * r * 0.82, -r * 1.12); ctx.lineTo(sgn * r * 0.25, -r * 0.8); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = '#ffb3b8';
+    for (const sgn of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sgn * r * 0.8, -r * 0.45); ctx.lineTo(sgn * r * 0.74, -r * 0.92); ctx.lineTo(sgn * r * 0.42, -r * 0.72); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.88, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#d9742a'; ctx.lineWidth = r * 0.09; ctx.lineCap = 'round';
+    for (const x of [-0.22, 0, 0.22]) { ctx.beginPath(); ctx.moveTo(x * r, -r * 0.82); ctx.lineTo(x * r, -r * 0.55); ctx.stroke(); }
+    ctx.fillStyle = '#fff3e0'; ctx.beginPath(); ctx.ellipse(0, r * 0.38, r * 0.5, r * 0.36, 0, 0, TAU); ctx.fill();
+    eye(-r * 0.4, -r * 0.08, r * 0.2); eye(r * 0.4, -r * 0.08, r * 0.2);
+    ctx.fillStyle = '#e8727a'; ctx.beginPath(); ctx.moveTo(-r * 0.1, r * 0.2); ctx.lineTo(r * 0.1, r * 0.2); ctx.lineTo(0, r * 0.32); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#7a4a20'; ctx.lineWidth = r * 0.05;
+    ctx.beginPath(); ctx.moveTo(0, r * 0.32); ctx.quadraticCurveTo(-r * 0.05, r * 0.5, -r * 0.24, r * 0.46); ctx.moveTo(0, r * 0.32); ctx.quadraticCurveTo(r * 0.05, r * 0.5, r * 0.24, r * 0.46); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = r * 0.035;
+    for (const sgn of [-1, 1]) for (const dy of [-0.06, 0.08]) { ctx.beginPath(); ctx.moveTo(sgn * r * 0.5, r * (0.34 + dy)); ctx.lineTo(sgn * r * 1.12, r * (0.3 + dy * 2.4)); ctx.stroke(); }
+  } else if (type === 'mouse') {
+    for (const sgn of [-1, 1]) {
+      ctx.fillStyle = '#8f98a6'; ctx.beginPath(); ctx.arc(sgn * r * 0.78, -r * 0.62, r * 0.5, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ffb9c2'; ctx.beginPath(); ctx.arc(sgn * r * 0.78, -r * 0.62, r * 0.32, 0, TAU); ctx.fill();
+    }
+    const body = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.1);
+    body.addColorStop(0, '#cfd6df'); body.addColorStop(1, '#8f98a6');
+    ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.92, r * 0.86, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#f4f6f9'; ctx.beginPath(); ctx.ellipse(0, r * 0.4, r * 0.45, r * 0.34, 0, 0, TAU); ctx.fill();
+    eye(-r * 0.36, -r * 0.1, r * 0.19); eye(r * 0.36, -r * 0.1, r * 0.19);
+    ctx.fillStyle = '#f0808c'; ctx.beginPath(); ctx.arc(0, r * 0.26, r * 0.11, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = '#8a93a0'; ctx.lineWidth = r * 0.03;
+    ctx.beginPath(); ctx.roundRect(-r * 0.13, r * 0.42, r * 0.12, r * 0.18, r * 0.03); ctx.roundRect(r * 0.01, r * 0.42, r * 0.12, r * 0.18, r * 0.03); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = r * 0.035; ctx.lineCap = 'round';
+    for (const sgn of [-1, 1]) for (const dy of [-0.05, 0.08]) { ctx.beginPath(); ctx.moveTo(sgn * r * 0.4, r * (0.32 + dy)); ctx.lineTo(sgn * r * 1.05, r * (0.28 + dy * 2.4)); ctx.stroke(); }
+  } else {
+    // the burr king: a big burr with a crown
+    ctx.strokeStyle = '#2f6b1e'; ctx.lineWidth = r * 0.1; ctx.lineCap = 'round';
+    for (let k = 0; k < 22; k++) {
+      const a = (k / 22) * TAU, a2 = a + 0.22;
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * r * 0.75, Math.sin(a) * r * 0.75); ctx.quadraticCurveTo(Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12, Math.cos(a2) * r * 1.04, Math.sin(a2) * r * 1.04); ctx.stroke();
+    }
+    const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r);
+    g.addColorStop(0, '#a6dd66'); g.addColorStop(1, '#3f8a24');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, TAU); ctx.fill();
+    eye(-r * 0.3, -r * 0.05, r * 0.2); eye(r * 0.3, -r * 0.05, r * 0.2);
+    ctx.strokeStyle = '#1d3a10'; ctx.lineWidth = r * 0.07;
+    ctx.beginPath(); ctx.moveTo(-r * 0.52, -r * 0.4); ctx.lineTo(-r * 0.14, -r * 0.28); ctx.moveTo(r * 0.52, -r * 0.4); ctx.lineTo(r * 0.14, -r * 0.28); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, r * 0.3, r * 0.26, 0.15, Math.PI - 0.15); ctx.stroke();
+    ctx.fillStyle = '#f5bd2f'; ctx.strokeStyle = '#c98a00'; ctx.lineWidth = r * 0.04; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.5, -r * 0.62); ctx.lineTo(-r * 0.58, -r * 1.14); ctx.lineTo(-r * 0.27, -r * 0.88); ctx.lineTo(0, -r * 1.24); ctx.lineTo(r * 0.27, -r * 0.88); ctx.lineTo(r * 0.58, -r * 1.14); ctx.lineTo(r * 0.5, -r * 0.62);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#e8505b'; ctx.beginPath(); ctx.arc(0, -r * 0.78, r * 0.08, 0, TAU); ctx.fill();
+  }
+}
+
+// the whole boss in a box of w × h around (0, 0): it looks over the top edge of the board, paws on it
+export function drawBoss(ctx, type, w, h) {
+  const r = h * 0.4;
+  ctx.fillStyle = 'rgba(20,10,5,.28)';
+  ctx.beginPath(); ctx.ellipse(0, h * 0.36, w * 0.36, h * 0.12, 0, 0, TAU); ctx.fill();
+  if (type === 'cat') {
+    // a tail, and a tangle of thread it plays with
+    ctx.strokeStyle = '#ef8f3a'; ctx.lineWidth = h * 0.13; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(w * 0.2, h * 0.3); ctx.bezierCurveTo(w * 0.42, h * 0.4, w * 0.44, -h * 0.05, w * 0.34, -h * 0.2); ctx.stroke();
+    ctx.strokeStyle = '#fff4dc'; ctx.lineWidth = h * 0.03;
+    ctx.beginPath(); ctx.moveTo(-w * 0.44, h * 0.28);
+    for (let k = 0; k < 6; k++) ctx.quadraticCurveTo(-w * (0.4 - (k % 2) * 0.1), h * (0.05 + k * 0.03), -w * (0.33 + (k % 2) * 0.06), h * (0.3 - (k % 3) * 0.08));
+    ctx.stroke();
+  } else if (type === 'mouse') {
+    ctx.strokeStyle = '#f0a0aa'; ctx.lineWidth = h * 0.05; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(w * 0.18, h * 0.3); ctx.bezierCurveTo(w * 0.36, h * 0.42, w * 0.4, h * 0.05, w * 0.46, h * 0.22); ctx.stroke();
+    // a little box beside it
+    ctx.save(); ctx.translate(-w * 0.36, h * 0.16); ctx.rotate(-0.15); drawBox(ctx, h * 0.5, 2); ctx.restore();
+  } else {
+    // leaves at the sides
+    ctx.fillStyle = '#3f8a24';
+    for (const sgn of [-1, 1]) { ctx.save(); ctx.translate(sgn * w * 0.27, h * 0.14); ctx.rotate(sgn * 0.9); ctx.beginPath(); ctx.ellipse(0, 0, h * 0.12, h * 0.3, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+  }
+  ctx.save(); ctx.translate(0, -h * 0.04); drawBossFace(ctx, type, r); ctx.restore();
+  // paws over the edge
+  if (type !== 'burr') {
+    ctx.fillStyle = type === 'cat' ? '#fff3e0' : '#f4f6f9';
+    ctx.strokeStyle = type === 'cat' ? '#d9742a' : '#8a93a0'; ctx.lineWidth = h * 0.02;
+    for (const sgn of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sgn * r * 0.62, h * 0.36, r * 0.3, r * 0.2, 0, 0, TAU); ctx.fill(); ctx.stroke(); }
+  }
+}
+export const BOSS_TYPES = ['cat', 'mouse', 'burr'];
+// what each boss throws (a sprite of the board)
+export const bossThrows = (sp, type) => (type === 'cat' ? sp.knot : type === 'mouse' ? sp.box[0] : sp.burr);

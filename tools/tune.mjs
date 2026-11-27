@@ -42,7 +42,7 @@ export function playOut(level, seed, how) {
 
 export function gameLevel(L) {
   const t = build(L);
-  return { shape: parseShape(t), colors: L.colors, goals: L.goals, thimbles: L.thimbles, t };
+  return { shape: parseShape(t), colors: L.colors, goals: L.goals, thimbles: L.thimbles, boss: L.boss, t };
 }
 
 function tuneOne(L) {
@@ -127,6 +127,7 @@ if (!isMainThread) {
     if (t.patch) o.patch = t.patch;
     Object.assign(o, { colors: L.colors, goals: L.goals, moves: r.moves, stars: r.stars });
     if (L.thimbles) o.thimbles = L.thimbles;
+    if (L.boss) o.boss = L.boss;
     if (L.tip) o.tip = L.tip;
     return o;
   });

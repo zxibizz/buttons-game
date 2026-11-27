@@ -19,7 +19,6 @@ export default {
   "chain.3": "Bello!",
   "chain.5": "Meraviglioso!",
   "chain.7": "Incredibile!",
-  "levels": "Livelli",
   "tool.scissors": "Forbici: taglia una casella",
   "boost.bomb": "Inizia con un gomitolo",
   "boost.rainbow": "Inizia con un bottone arcobaleno",
@@ -42,4 +41,8 @@ export default {
   "tip.stone2": "Le latte scure vogliono due colpi.",
   "tip.burr": "Dopo ogni mossa che non toglie una lappola, una lappola cresce su un bottone: allinea vicino.",
   "tip.thimble": "Porta i ditali giù fino alle frecce in basso.",
+  "boss": "Boss!",
+  "tip.boss.cat": "Scaccia il gattino: allinea proprio sotto di lui e colpiscilo con gli speciali. Ogni poche mosse fa dei nodi.",
+  "tip.boss.mouse": "Scaccia il topolino: allinea proprio sotto di lui e colpiscilo con gli speciali. Ogni poche mosse chiude i bottoni nelle scatole.",
+  "tip.boss.burr": "Scaccia il re lappola: allinea proprio sotto di lui e colpiscilo con gli speciali. Ogni poche mosse lancia una lappola.",
 };

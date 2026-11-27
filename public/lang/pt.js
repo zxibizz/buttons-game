@@ -19,7 +19,6 @@ export default {
   "chain.3": "Legal!",
   "chain.5": "Maravilhoso!",
   "chain.7": "Incrível!",
-  "levels": "Níveis",
   "tool.scissors": "Tesoura: corta uma casa",
   "boost.bomb": "Começar com um novelo",
   "boost.rainbow": "Começar com um botão arco-íris",
@@ -42,4 +41,8 @@ export default {
   "tip.stone2": "Latas escuras precisam de dois golpes.",
   "tip.burr": "Depois de cada jogada sem tirar um carrapicho, um carrapicho cresce sobre um botão: alinhe perto dele.",
   "tip.thimble": "Leve os dedais até as setas lá embaixo.",
+  "boss": "Chefe!",
+  "tip.boss.cat": "Espante o gatinho: alinhe logo abaixo dele e acerte-o com especiais. A cada poucas jogadas ele dá nós.",
+  "tip.boss.mouse": "Espante o ratinho: alinhe logo abaixo dele e acerte-o com especiais. A cada poucas jogadas ele guarda botões em caixas.",
+  "tip.boss.burr": "Espante o rei carrapicho: alinhe logo abaixo dele e acerte-o com especiais. A cada poucas jogadas ele joga um carrapicho.",
 };

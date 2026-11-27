@@ -4,7 +4,7 @@ import { note, burst, knock, semi, vary, haptic } from './kit/audio.js';
 
 const LADDER = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];   // pentatonic
 const step = (base, n) => semi(base, LADDER[Math.min(LADDER.length - 1, n)]);
-let lastPop = 0, lastLand = 0;
+let lastPop = 0, lastLand = 0, lastBoss = 0, lastOut = 0;
 const now = () => performance.now();
 
 export const sfx = {
@@ -48,5 +48,20 @@ export const sfx = {
   star(k) { note(semi(784, [0, 4, 7][k] ?? 7), { type: 'sine', vol: 0.12, dur: 0.35 }); note(semi(1568, [0, 4, 7][k] ?? 7), { type: 'sine', vol: 0.04, dur: 0.4, delay: 0.02 }); },
   coin() { note(1568 * vary(0.02), { type: 'square', vol: 0.03, dur: 0.06, lp: 4000 }); note(2093, { type: 'square', vol: 0.03, dur: 0.1, delay: 0.05, lp: 4000 }); },
   lose() { for (const [i, n] of [7, 4, 0, -5].entries()) note(semi(330, n), { type: 'triangle', vol: 0.13, a: 0.01, dur: 0.32, delay: i * 0.15, lp: 1800 }); haptic(40); },
+  // the boss: a thump and a squeak when it is hit, a whoosh when it throws, a slide down when it leaves
+  bossHit() {
+    const t = now();
+    if (t - lastBoss < 60) return;
+    lastBoss = t;
+    knock(0.8, { f: 150 }); note(700 * vary(0.06), { type: 'triangle', vol: 0.08, dur: 0.12, to: 450, lp: 2600 }); haptic(10);
+  },
+  attack() { burst({ type: 'bandpass', f0: 500, f1: 2200, q: 1.5, vol: 0.12, dur: 0.35 }); note(300, { type: 'triangle', vol: 0.07, dur: 0.3, to: 600, lp: 1800 }); },
+  bossOut() {
+    const t = now();
+    if (t - lastOut < 500) return;
+    lastOut = t;
+    note(900, { type: 'triangle', vol: 0.14, dur: 0.5, to: 180, lp: 2600 }); burst({ type: 'lowpass', f0: 1200, f1: 300, vol: 0.2, dur: 0.4 }); haptic([30, 30, 60]);
+  },
+  step() { for (let k = 0; k < 3; k++) knock(0.3, { f: 380 + k * 60, delay: 0.4 + k * 0.22 }); },
   buy() { for (const [i, n] of [0, 7, 12, 19].entries()) note(semi(659, n), { type: 'triangle', vol: 0.1, dur: 0.3, delay: i * 0.07, lp: 3500 }); haptic(20); },
 };

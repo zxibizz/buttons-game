@@ -5,10 +5,10 @@
 // Each step has the board as it is after it (snap); during a step the picture goes from the board before to the board
 // after: things keep their ids, so a button is followed from where it was to where it lands.
 import { K, SPECIAL } from './core.js';
-import { makeSprites, spriteOf, COLORS, LIGHT } from './art.js';
+import { makeSprites, spriteOf, bossThrows, COLORS, LIGHT } from './art.js';
 
 const TAU = Math.PI * 2;
-const SWAP = 0.16, BOUNCE = 0.26, POP = 0.26, MADE = 0.22, GROW = 0.4, SHUFFLE = 0.8, G = 70;   // G: cells/s² of the fall
+const SWAP = 0.16, BOUNCE = 0.26, POP = 0.26, MADE = 0.22, GROW = 0.4, SHUFFLE = 0.8, ATTACK = 0.8, G = 70;   // G: cells/s² of the fall
 const ease = (k) => 1 - (1 - k) * (1 - k);
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const WOOD_A = '#d9a066', WOOD_B = '#b97a45', FELT = '#2f6a69', FELT_CELL_A = '#3c7c7a', FELT_CELL_B = '#367472';
@@ -21,7 +21,7 @@ export function createView(hooks = {}) {
   let parts = [], floats = [];
   let select = -1, hint = null, hintAt = 0, wiggle = null;
   let boardLayer = null, layerKey = '';
-  let time = 0;
+  let time = 0, bossHitAt = -9;
 
   function layout(c, win, hudH) {
     L.w = win.w; L.h = win.h;
@@ -46,7 +46,7 @@ export function createView(hooks = {}) {
     layerKey = '';
   }
   const busy = () => !!step || queue.length > 0;
-  const lively = () => busy() || parts.length > 0 || floats.length > 0 || !!hint || select >= 0 || !!wiggle;
+  const lively = () => busy() || parts.length > 0 || floats.length > 0 || !!hint || select >= 0 || !!wiggle || (!!game && !!game.boss && game.boss.hp > 0);   // (a boss breathes)
   function play(steps, fast = 1) {
     speed = fast;
     for (const s of steps) queue.push(s);
@@ -92,7 +92,7 @@ export function createView(hooks = {}) {
         let fx = i % W, fy = (i / W) | 0;
         if (id in s.from) { const f = s.from[id]; fx = f % W; fy = (f / W) | 0; }
         const born = s.spawned.find((q) => q.id === id);
-        if (born) { fx = born.at % W; fy = topOf(born.at) - born.k; }
+        if (born) { fx = born.at % W; fy = ((born.at / W) | 0) - 1 - born.k; }   // above its column, or from under the boss
         const d = Math.hypot((i % W) - fx, ((i / W) | 0) - fy);
         s.start.set(id, [fx, fy, Math.sqrt((2 * d) / G)]);
         if (Math.sqrt((2 * d) / G) > longest) longest = Math.sqrt((2 * d) / G);
@@ -100,15 +100,9 @@ export function createView(hooks = {}) {
       s.dur = longest + 0.07;
       s.landed = false;
     } else if (s.type === 'grow') { s.dur = GROW; hooks.grow?.(); }
+    else if (s.type === 'attack') { s.dur = ATTACK + s.to.length * 0.08; hooks.attack?.(s); }
     else if (s.type === 'shuffle') { s.dur = SHUFFLE; hooks.shuffle?.(); }
     else s.dur = 0;
-  }
-  // the row above the top cell of i's run in its column (new things come in from there)
-  function topOf(i) {
-    let y = (i / W) | 0;
-    const x = i % W;
-    while (y > 0 && game.mask[(y - 1) * W + x]) y--;
-    return y - 1;
   }
   function finish() {
     const s = step;
@@ -129,7 +123,11 @@ export function createView(hooks = {}) {
       st += dt * speed;
       if (step.type === 'clear') {
         // effects and sounds as their moment comes
-        while (step.si < step.sounds.length && step.sounds[step.si].t <= st) hooks.hit?.(step.sounds[step.si++], step);
+        while (step.si < step.sounds.length && step.sounds[step.si].t <= st) {
+          const h = step.sounds[step.si++];
+          if (h.what === 'boss') bossHitAt = time;
+          hooks.hit?.(h, step);
+        }
         while (step.fxi < step.fx.length && step.fx[step.fxi].t <= st) { const f = step.fx[step.fxi++]; hooks.fx?.(f); burstFx(f); }
         for (const [id, h] of step.gone) if (!h.burst && h.t <= st) { h.burst = true; popParts(h); }
       }
@@ -145,7 +143,7 @@ export function createView(hooks = {}) {
   // ---------- particles ----------
   function popParts(h) {
     const x = cx(h.i), y = cy(h.i), c = h.color >= 0 ? COLORS[h.color] : h.what === 'box' ? '#d8b07a' : h.what === 'burr' ? '#5fa83a' : h.what === 'stone' ? '#aeb8c4' : '#ffffff';
-    const n = h.what === 'pop' ? 5 : 8;
+    const n = h.what === 'pop' ? 5 : h.what === 'bossout' ? 14 : 8;
     for (let k = 0; k < n; k++) {
       const a = Math.random() * TAU, v = L.cell * (1.2 + Math.random() * 2.2);
       parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - L.cell * 1.5, at: time, life: 0.45 + Math.random() * 0.25, c, r: L.cell * (0.05 + Math.random() * 0.05), kind: h.what === 'pop' ? 'thread' : 'bit' });
@@ -256,12 +254,67 @@ export function createView(hooks = {}) {
       if (s && s.type === 'fall' && !s.snap.lock[i]) continue;
       put(ctx, sp.knot, cx(i), cy(i), cell);
     }
+    drawBoss(ctx, s && s.type === 'fall' ? s.snap : base, s);
+    if (s && s.type === 'attack') drawAttack(ctx, s);
     // the selected cell and the hint
     if (select >= 0 && !s) {
       ctx.strokeStyle = '#fff7d6'; ctx.lineWidth = Math.max(2, cell * 0.06);
       ctx.beginPath(); ctx.roundRect(cx(select) - cell * 0.47, cy(select) - cell * 0.47, cell * 0.94, cell * 0.94, cell * 0.2); ctx.stroke();
     }
     drawParts(ctx);
+  }
+
+  // The boss: one picture over its cells, its hit points on a bar and the moves until its next mischief in a badge.
+  // A hit shakes it; at no hit points it puffs away.
+  function drawBoss(ctx, b, s) {
+    if (!game.boss || !b.boss) return;
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let i = 0; i < W * H; i++) if (b.kind[i] === K.BOSS) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return;
+    const cell = L.cell, w = (x1 - x0 + 1) * cell, h = (y1 - y0 + 1) * cell, mx = L.bx + x0 * cell + w / 2, my = L.by + y0 * cell + h / 2;
+    let hp = b.boss.hp, out = -1;
+    if (s && s.type === 'clear') for (const q of s.hits) {
+      if (q.what === 'boss' && q.t <= st) hp--;
+      else if (q.what === 'bossout' && q.t <= st) out = Math.max(out, clamp01((st - q.t) / 0.35));
+    }
+    const type = game.boss.type, since = time - bossHitAt;
+    const shake = since < 0.3 ? Math.sin(since * 60) * cell * 0.07 * (1 - since / 0.3) : 0;
+    const breathe = 1 + Math.sin(time * 2.2) * 0.012;
+    ctx.save();
+    ctx.translate(mx + shake, my);
+    if (out >= 0) { ctx.globalAlpha = 1 - out; ctx.scale(1 + out * 0.5, 1 + out * 0.5); ctx.rotate(out * 0.5); }
+    else ctx.scale(breathe * (since < 0.12 ? 0.95 : 1), breathe);
+    ctx.drawImage(sp.boss[type], -w / 2, -h / 2, w, h);
+    ctx.restore();
+    ctx.globalAlpha = 1;
+    if (out >= 0) return;
+    // the bar of hit points
+    const bw = w * 0.5, bh = Math.max(10, cell * 0.24), bx = mx - bw / 2, by = L.by + (y1 + 1) * cell - bh - cell * 0.06, k = Math.max(0, hp) / game.boss.max;
+    ctx.fillStyle = 'rgba(40,20,10,.75)'; ctx.beginPath(); ctx.roundRect(bx - 2, by - 2, bw + 4, bh + 4, bh / 2 + 2); ctx.fill();
+    if (k > 0) { ctx.fillStyle = k > 0.5 ? '#6fcf5f' : k > 0.25 ? '#f5bd2f' : '#e8505b'; ctx.beginPath(); ctx.roundRect(bx, by, Math.max(bh, bw * k), bh, bh / 2); ctx.fill(); }
+    ctx.fillStyle = '#fff'; ctx.font = `800 ${bh * 0.95}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(Math.max(0, hp)), mx, by + bh / 2 + 1);
+    // moves until the next mischief, with what it will throw
+    const timer = s && s.type === 'attack' ? 0 : b.boss.timer, r = cell * 0.3, tx = L.bx + (x1 + 1) * cell - r * 0.7, ty = L.by + y0 * cell + r * 1.05;
+    const soon = timer <= 1 ? 1 + 0.1 * Math.sin(time * 9) : 1;
+    ctx.fillStyle = timer <= 1 ? '#e8505b' : '#fffaf0'; ctx.strokeStyle = 'rgba(40,20,10,.6)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(tx, ty, r * soon, 0, TAU); ctx.fill(); ctx.stroke();
+    put(ctx, bossThrows(sp, type), tx - r * 0.25, ty - r * 0.15, r * 1.3);
+    ctx.fillStyle = timer <= 1 ? '#fff' : '#3b2414'; ctx.font = `900 ${r * 0.95}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    ctx.fillText(String(Math.max(0, timer)), tx + r * 0.42, ty + r * 0.42);
+  }
+  // its mischief: what it throws flies in arcs from it to the buttons it picked
+  function drawAttack(ctx, s) {
+    const cell = L.cell, img = bossThrows(sp, s.what);
+    let fx = 0, fy = 0;
+    for (const i of s.from) { fx += cx(i); fy += cy(i); }
+    fx /= s.from.length || 1; fy /= s.from.length || 1;
+    s.to.forEach((j, n) => {
+      const q = clamp01((st - 0.15 - n * 0.08) / 0.5), tx = cx(j), ty = cy(j);
+      if (q <= 0) return;
+      const k = ease(q), x = fx + (tx - fx) * k, y = fy + (ty - fy) * k - Math.sin(q * Math.PI) * cell * 1.2;
+      put(ctx, img, x, y, cell * (q < 1 ? 0.7 + 0.3 * k : 1 + 0.2 * Math.sin(clamp01((st - 0.65 - n * 0.08) / 0.2) * Math.PI)), 1, q < 1 ? q * 6 : 0);
+    });
   }
 
   // the pieces where they are, with a step's changes as their moment comes
@@ -331,6 +384,7 @@ export function createView(hooks = {}) {
       }
       const px = L.bx + (x + 0.5) * cell, py = L.by + (y + 0.5) * cell;
       const img = spriteOf(sp, kind, b.color[i], b.hp[i]);
+      if (!img) continue;
       if (squash !== 1) { ctx.save(); ctx.translate(px, py + cell * 0.5); ctx.scale(1 + (1 - squash), squash); ctx.drawImage(img, -cell / 2, -cell, cell, cell); ctx.restore(); }
       else put(ctx, img, px, py, cell);
     }

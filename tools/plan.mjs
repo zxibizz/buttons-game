@@ -31,6 +31,17 @@ export const SHAPES = {
   spool: ['........', '........', '#......#', '##....##', '##....##', '##....##', '#......#', '........', '........'],
 };
 
+// the play rows of a boss level (the boss's band goes on top of them: build()); the first row is whole
+export const BOSS_SHAPES = {
+  hall: ['........', '........', '........', '........', '........', '........', '........'],
+  hall8: ['........', '........', '........', '........', '........', '........', '........', '........'],
+  cup: ['........', '........', '........', '........', '........', '#......#', '##....##'],
+  gate: ['........', '........', '........', '...##...', '...##...', '........', '........', '........'],
+  wings: ['........', '........', '........', '........', '#......#', '#......#', '##....##', '##....##'],
+  posts: ['........', '........', '.##..##.', '........', '........', '........', '........'],
+};
+const BOSS_BAND = ['##ZZZZ##', '##ZZZZ##'];
+
 // ---------- patterns: cells on the left half and the middle, mirrored to the right ----------
 // each returns [x, y] cells (on any half; mirroring is done by place())
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, k) => a + k);
@@ -52,7 +63,7 @@ export const ELEMENTS = ['box', 'stone', 'lock', 'burr', 'thimble', 'patch'];
 
 // builds the rows (and the patch rows) of a level from its shape and its obstacles
 export function build(L) {
-  const shape = SHAPES[L.shape];
+  const shape = L.boss ? BOSS_SHAPES[L.shape] && [...BOSS_BAND, ...BOSS_SHAPES[L.shape]] : SHAPES[L.shape];
   if (!shape) throw new Error(`level ${L.n}: no shape ${L.shape}`);
   const H = shape.length, W = shape[0].length;
   const grid = shape.map((r) => [...r]), patch = shape.map((r) => [...r].map(() => '.'));
@@ -66,7 +77,7 @@ export function build(L) {
   }
   // nothing that stays put in the top cells: new buttons come in there
   const SOLID = 'bBDsSrl';
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (SOLID.includes(grid[y][x]) && (y === 0 || grid[y - 1][x] === '#')) grid[y][x] = '.';
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (SOLID.includes(grid[y][x]) && (y === 0 || '#Z'.includes(grid[y - 1][x]))) grid[y][x] = '.';
   // a row of obstacles from side to side leaves a way through in the middle
   for (let y = 0; y < H; y++) {
     const cells = grid[y].map((c, x) => [c, x]).filter(([c]) => c !== '#');
@@ -89,7 +100,7 @@ export function cutOff(t) {
   const ok = t.rows.map((r) => [...r].map(() => false));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (!pass(at(x, y))) continue;
-    if (y === 0 || at(x, y - 1) === '#') ok[y][x] = true;
+    if (y === 0 || '#Z'.includes(at(x, y - 1))) ok[y][x] = true;
     else if ((pass(at(x, y - 1)) && ok[y - 1][x]) || (x > 0 && ok[y - 1][x - 1]) || (x < W - 1 && ok[y - 1][x + 1])) ok[y][x] = true;
   }
   const out = [];
@@ -102,7 +113,8 @@ export function problems(L) {
   const t = build(L), all = t.rows.join(''), out = [];
   const count = { box: /[bBD]/g, stone: /[sS]/g, burr: /r/g, lock: /l/g };
   for (const [k, n] of L.goals) {
-    if (k === 'thimble' && !(n > 0)) out.push('a thimble goal needs a number');
+    if (k === 'boss' && !L.boss) out.push('a boss goal without a boss');
+    else if (k === 'thimble' && !(n > 0)) out.push('a thimble goal needs a number');
     else if (k[0] === 'c' && Number(k.slice(1)) >= L.colors) out.push(`a goal of colour ${k.slice(1)} with ${L.colors} colours`);
     else if (k === 'patch' && !t.patch) out.push('a patch goal without patches');
     else if (count[k] && !(all.match(count[k]) || []).length) out.push(`a ${k} goal without any on the board`);
@@ -122,6 +134,7 @@ export function elementsOf(t) {
   if (/r/.test(all)) s.add('burr');
   if (/t/.test(all)) s.add('thimble');
   if (t.patch) s.add('patch');
+  if (/Z/.test(all)) s.add('boss');
   return [...s];
 }
 
@@ -253,7 +266,25 @@ for (let n = 81; n <= 120; n++) {
   else if (k % 4 === 1) goals.push(C(k % (kind === 'easy' ? 5 : 6), 20 + (k % 3) * 5));
   PLAN.push({ shape: MIX_SHAPES[(k * 7) % MIX_SHAPES.length], colors: kind === 'easy' ? 5 : 6, put, goals, thimbles: thimble ? 2 : undefined, kind });
 }
+// Every tenth level is a boss: it closes a chapter of the map. The kitten knots buttons, the mouse packs them into
+// boxes, the burr king turns them into burrs (he comes after the levels that teach burrs). Each next one has more hit points or is
+// quicker at its mischief; `put` adds what the player has met by then.
+const BOSSES = [
+  { shape: 'hall', colors: 5, boss: { type: 'cat', hp: 16, every: 3, count: 1 } },
+  { shape: 'cup', colors: 5, boss: { type: 'mouse', hp: 20, every: 3, count: 1 } },
+  { shape: 'hall8', colors: 5, boss: { type: 'cat', hp: 24, every: 3, count: 2 }, put: [['patch', 1, 'band', 6, 7, 2, 3]] },
+  { shape: 'gate', colors: 5, boss: { type: 'mouse', hp: 24, every: 3, count: 2 } },
+  { shape: 'wings', colors: 6, boss: { type: 'cat', hp: 24, every: 2, count: 2 } },
+  { shape: 'hall', colors: 5, boss: { type: 'burr', hp: 22, every: 4, count: 1 } },
+  { shape: 'posts', colors: 6, boss: { type: 'mouse', hp: 22, every: 3, count: 2 } },
+  { shape: 'cup', colors: 5, boss: { type: 'burr', hp: 28, every: 3, count: 1 }, put: [['box', 1, 'band', 6, 6, 1, 2]] },
+  { shape: 'hall8', colors: 6, boss: { type: 'cat', hp: 32, every: 2, count: 3 } },
+  { shape: 'gate', colors: 6, boss: { type: 'mouse', hp: 26, every: 3, count: 2 } },
+  { shape: 'wings', colors: 6, boss: { type: 'burr', hp: 30, every: 3, count: 1 } },
+  { shape: 'hall8', colors: 6, boss: { type: 'burr', hp: 34, every: 3, count: 2 }, put: [['patch', 1, 'band', 8, 9, 0, 3]] },
+];
+BOSSES.forEach((B, k) => { PLAN[k * 10 + 9] = { ...B, goals: [['boss']], kind: 'boss' }; });
 PLAN.forEach((L, k) => { L.n = k + 1; });
 
 // what each kind of level aims at: the casual bot's share of wins on the first try
-export const TARGET = { teach: 0.97, easy: 0.88, normal: 0.75, hard: 0.5 };
+export const TARGET = { teach: 0.97, easy: 0.88, normal: 0.75, hard: 0.5, boss: 0.7 };

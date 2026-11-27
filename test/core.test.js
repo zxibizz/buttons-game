@@ -10,9 +10,9 @@ import { PLAN, build, problems, elementsOf } from '../tools/plan.mjs';
 
 // a board written out: digits are buttons of that colour; H V F X specials of colour 0, R a rainbow, b a box, s a tin,
 // r a burr, t a thimble; knots are given apart (locks: cell indexes)
-function board(rows, { goals = [['c0', 99]], moves = 30, colors = 5, locks = [], patch = null } = {}) {
+function board(rows, { goals = [['c0', 99]], moves = 30, colors = 5, locks = [], patch = null, boss = undefined } = {}) {
   const shape = parseShape({ rows: rows.map((r) => r.replace(/[0-9HVFXR]/g, '.')), patch });
-  const g = new Game({ shape, colors, goals, moves }, 1);
+  const g = new Game({ shape, colors, goals, moves, boss }, 1);
   const SPEC = { H: K.LINE_H, V: K.LINE_V, F: K.FLY, X: K.BOMB, R: K.RAINBOW };
   rows.forEach((r, y) => [...r].forEach((ch, x) => {
     const i = y * g.W + x;
@@ -151,6 +151,8 @@ test('levels: levels.js is the plan as built, every level sound', () => {
     assert.ok(g.goals.every((x) => x.n > 0), `level ${L.n}: an empty goal`);
     assert.ok(g.hasMove() && !g.anyMatch(), `level ${L.n}: the start`);
   }
+  // every tenth level is a boss, and only those
+  for (let n = 1; n <= COUNT; n++) assert.equal(!!LEVELS[n - 1].boss, n % 10 === 0, `level ${n}`);
   // no two hard levels in a row
   for (let n = 2; n <= COUNT; n++) assert.ok(!(LEVELS[n - 1].kind === 'hard' && LEVELS[n - 2].kind === 'hard'), `levels ${n - 1}, ${n}`);
 });
@@ -198,4 +200,66 @@ test('rules: two specials wear the patch where they meet once; a rainbow combo l
   assert.equal(g.hammer(0).ok, true, 'scissors work in play');
   g.used = g.moves + g.extra;
   assert.equal(g.hammer(1).ok, false, 'not on a lost level');
+});
+
+test('boss: hit by a match under it and by a blast, it does its mischief every few moves, leaves at no hit points', () => {
+  const rows = ['#ZZZZ#', '#ZZZZ#', '100341', '023412', '341203', '234012'];
+  const mk = (hp = 50) => board(rows, { goals: [['boss']], boss: { type: 'cat', hp, every: 2, count: 1 } });
+  let g = mk();
+  assert.equal(g.goals[0].n, 50);
+  assert.equal(g.top[13], 1, 'new buttons come in from under the boss');
+  g.swap(12, 18);   // row 2 becomes 0 0 0: two of them lie under the boss
+  assert.ok(g.boss.hp <= 48, `two hits at least: ${g.boss.hp}`);
+  assert.equal(g.goals[0].got, 50 - g.boss.hp);
+  assert.equal(g.boss.timer, 1);
+  const knots = () => g.lock.reduce((a, v) => a + v, 0);
+  assert.equal(knots(), 0);
+  g.play(g.allMoves()[0]);
+  assert.equal(knots(), 1, 'a knot after the second move');
+  assert.equal(g.boss.timer, 2);
+  for (let i = 0; i < g.N; i++) assert.ok(!g.mask[i] || g.kind[i] !== K.EMPTY, 'the cells under the boss fill up');
+  // a line up through the boss: two of its cells
+  g = mk();
+  g.kind[20] = K.LINE_V; g.color[20] = 3;
+  const hp0 = g.boss.hp;
+  g.tap(20);
+  assert.ok(hp0 - g.boss.hp >= 2);
+  // the scissors hurt it once and are no move
+  g = mk();
+  assert.equal(g.hammer(1).ok, true);
+  assert.equal(g.boss.hp, 49);
+  assert.equal(g.boss.timer, 2);
+  // a saved game keeps the boss
+  const back = Game.from(JSON.parse(JSON.stringify(g.toJSON())), g.level, { record: false });
+  assert.deepEqual(back.boss, g.boss);
+  // the last hit point: it leaves, the level is won, its cells are board again
+  g = mk(1);
+  const r = g.hammer(1);
+  assert.ok(r.done && g.done);
+  assert.ok(![...g.kind].includes(K.BOSS));
+  assert.ok(r.steps.some((s) => s.type === 'clear' && s.hits.some((h) => h.what === 'bossout')));
+  assert.equal(g.top[13], 0, 'the top is where the boss was');
+  // the mouse packs into boxes, the burr king throws burrs; never where new buttons come in
+  for (const [type, kind] of [['mouse', K.BOX], ['burr', K.BURR]]) {
+    g = board(rows, { goals: [['boss']], boss: { type, hp: 50, every: 1, count: 2 } });
+    g.attack();
+    const made = [...g.kind].map((k, i) => (k === kind ? i : -1)).filter((i) => i >= 0);
+    assert.equal(made.length, 2, type);
+    assert.ok(made.every((i) => !g.top[i]), type);
+  }
+});
+
+test('boss: the casual bot shoos the first bosses away within their moves often enough', () => {
+  for (const n of [10, 20, 60]) {
+    const lv = levelAt(n);
+    assert.ok(lv.boss && lv.tip === 'boss.' + lv.boss.type);
+    let wins = 0;
+    const R = 16;
+    for (let k = 0; k < R; k++) {
+      const g = new Game(lv, 7000 + k, { record: false }), r = rng(100 + k);
+      while (!g.done && !g.lost) { const m = pick(g, 'casual', r.next); if (!m) break; g.play(m); }
+      if (g.done) wins++;
+    }
+    assert.ok(wins / R >= 0.4, `level ${n}: ${wins}/${R}`);
+  }
 });

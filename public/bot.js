@@ -7,7 +7,7 @@
 // The levels are tuned on casual (tools/tune.mjs); random and greedy check that a level depends on the player, not luck.
 import { K } from './core.js';
 
-const W_GOAL = { box: 3, stone: 4, lock: 3, patch: 3, burr: 4, thimble: 14 };
+const W_GOAL = { box: 3, stone: 4, lock: 3, patch: 3, burr: 4, thimble: 14, boss: 3 };
 const W_SPECIAL = { [K.LINE_H]: 4, [K.LINE_V]: 4, [K.FLY]: 3, [K.BOMB]: 6, [K.RAINBOW]: 9 };
 
 // how good a position is for the goals still open

@@ -19,7 +19,6 @@ export default {
   "chain.3": "Mooi!",
   "chain.5": "Prachtig!",
   "chain.7": "Ongelooflijk!",
-  "levels": "Levels",
   "tool.scissors": "Schaar: knip één vakje",
   "boost.bomb": "Begin met een bol wol",
   "boost.rainbow": "Begin met een regenboogknoop",
@@ -42,4 +41,8 @@ export default {
   "tip.stone2": "Donkere blikjes hebben twee klappen nodig.",
   "tip.burr": "Na elke zet zonder klis groeit er een klis op een knoop: maak rijen ernaast.",
   "tip.thimble": "Breng de vingerhoeden omlaag naar de pijlen onderaan.",
+  "boss": "Baas!",
+  "tip.boss.cat": "Jaag het katje weg: maak rijen vlak onder hem en raak hem met specials. Om de paar zetten legt hij knopen.",
+  "tip.boss.mouse": "Jaag de muis weg: maak rijen vlak onder haar en raak haar met specials. Om de paar zetten stopt ze knopen in doosjes.",
+  "tip.boss.burr": "Jaag de kliskoning weg: maak rijen vlak onder hem en raak hem met specials. Om de paar zetten gooit hij een klis.",
 };

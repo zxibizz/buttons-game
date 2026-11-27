@@ -1,6 +1,8 @@
 """The game in Chromium: pwpy e2e/play.py [game-kit checkout]
 
-- the home screen; play shows the card of level 1, its play button starts the level;
+- the home screen is the map: a tap on the level to play shows its card, as the play button does; the card's play
+  button starts the level; after a win the map shows the next level as the one to play;
+- a boss level: the boss is on the board with its hit points, the bot plays it to an end, a boss's mischief shows;
 - a swipe with a finger-like drag swaps two buttons when it makes a match (a move is counted), and a swap that makes
   none comes back without costing a move; two taps on neighbours swap them too;
 - the level in progress goes on after a reload (the play button);
@@ -62,6 +64,16 @@ def main():
         page.wait_for_selector('#home:not([hidden])')
         page.wait_for_timeout(300)
         page.screenshot(path=str(OUT / 'home.png'))
+        # the map: a tap on level 1 opens its card; a locked level does nothing
+        x, y = page.evaluate('__buttons.map.pos(1)')
+        page.mouse.click(x, y)
+        page.wait_for_timeout(300)
+        c.ok(page.is_visible('#start') and page.evaluate('__buttons.level.n') == 1, 'a tap on the level to play opens its card')
+        page.click('#btnStartHome')
+        x, y = page.evaluate('__buttons.map.pos(3)')
+        page.mouse.click(x, y)
+        page.wait_for_timeout(300)
+        c.ok(page.evaluate('__buttons.mode') == 'home', 'a tap on a level not reached yet does nothing')
         start_level(page)
         page.screenshot(path=str(OUT / 'level1.png'))
 
@@ -105,6 +117,33 @@ def main():
         c.ok(page.evaluate('__buttons.mode') == 'win', 'the bot wins level 1')
         c.ok(page.evaluate('__buttons.progress.level') == 2 and page.evaluate('__buttons.progress.best[1]') >= 1, 'the win is kept: stars, the next level')
         c.ok(page.evaluate('__buttons.progress.coins') > 150, 'the win gives coins')
+        page.click('#btnNext')
+        page.wait_for_timeout(1600)
+        page.screenshot(path=str(OUT / 'map.png'))
+        c.ok(page.evaluate('__buttons.mode') == 'home' and page.evaluate('__buttons.map.M.level') == 2, 'on from a win: the map, with level 2 to play')
+        at0 = page.evaluate('__buttons.map.M.at')
+        page.mouse.move(200, 300); page.mouse.down(); page.mouse.move(200, 420, steps=5); page.mouse.up()
+        page.wait_for_timeout(300)
+        c.ok(page.evaluate('__buttons.map.M.at') > at0 and page.evaluate('__buttons.mode') == 'home', 'the map is dragged with a finger')
+
+        # a boss level
+        page.evaluate('__buttons.showStart(10)')
+        page.wait_for_timeout(200)
+        page.screenshot(path=str(OUT / 'boss-card.png'))
+        page.click('#btnGo')
+        page.wait_for_function('__buttons.mode === "play"')
+        hp = page.evaluate('__buttons.game.boss.hp')
+        c.ok(hp > 0 and page.evaluate('__buttons.game.goals[0].k') == 'boss', 'level 10 is a boss with hit points')
+        page.evaluate("import('./bot.js').then(m => { window.__bot = setInterval(() => { const g = __buttons.game; if (__buttons.mode === 'play' && !__buttons.view.busy() && !g.done && !g.lost) { const mv = m.pick(g, 'greedy'); if (mv) __buttons.move(mv); } }, 120); })")
+        page.wait_for_function('__buttons.game.used >= 4 || __buttons.mode !== "play"', timeout=30000)
+        page.wait_for_function('!__buttons.view.busy()', timeout=15000)
+        page.screenshot(path=str(OUT / 'boss.png'))
+        c.ok(page.evaluate('__buttons.game.boss.hp') < hp, 'the bot hurts the boss')
+        page.wait_for_function('__buttons.mode === "win" || __buttons.mode === "lose"', timeout=90000)
+        page.evaluate('clearInterval(window.__bot)')
+        page.wait_for_timeout(600)
+        c.ok(True, 'the boss level plays to an end: ' + page.evaluate('__buttons.mode'))
+        page.evaluate('__buttons.home()')
 
         # a lost level: +5 moves once
         page.evaluate('__buttons.showStart(3)')
@@ -136,7 +175,7 @@ def main():
         # other screens
         for name, w, h in [('small', 320, 568), ('tablet', 1180, 820)]:
             page.set_viewport_size({'width': w, 'height': h})
-            page.evaluate('__buttons.showStart(25)')
+            page.evaluate('__buttons.showStart(20)')   # a boss: the tallest board
             page.click('#btnGo')
             page.wait_for_function('__buttons.mode === "play"')
             page.wait_for_timeout(400)

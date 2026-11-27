@@ -19,7 +19,6 @@ export default {
   "chain.3": "¡Bien!",
   "chain.5": "¡Maravilloso!",
   "chain.7": "¡Increíble!",
-  "levels": "Niveles",
   "tool.scissors": "Tijeras: corta una casilla",
   "boost.bomb": "Empezar con un ovillo",
   "boost.rainbow": "Empezar con un botón arcoíris",
@@ -42,4 +41,8 @@ export default {
   "tip.stone2": "Las latas oscuras necesitan dos golpes.",
   "tip.burr": "Tras cada jugada que no quita un abrojo, uno crece sobre un botón: haz filas a su lado.",
   "tip.thimble": "Baja los dedales hasta las flechas de abajo.",
+  "boss": "¡Jefe!",
+  "tip.boss.cat": "Espanta al gatito: haz filas justo debajo de él y golpéalo con especiales. Cada pocas jugadas hace nudos.",
+  "tip.boss.mouse": "Espanta al ratón: haz filas justo debajo de él y golpéalo con especiales. Cada pocas jugadas mete botones en cajas.",
+  "tip.boss.burr": "Espanta al rey abrojo: haz filas justo debajo de él y golpéalo con especiales. Cada pocas jugadas lanza un abrojo.",
 };
