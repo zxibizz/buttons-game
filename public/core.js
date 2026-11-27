@@ -423,9 +423,9 @@ export class Game {
     if (to < 0) return;
     const [tx, ty] = this.xy(to), t1 = t + T_FLY;
     if (this.record) this.cur.fx.push({ type: 'fly', x, y, tx, ty, t, t1, carry });
+    this.hit(to, 'blast', t1);
     if (carry === K.LINE_H || carry === K.LINE_V) this.beam(tx, ty, carry === K.LINE_H ? 'h' : 'v', t1);
     else if (carry === K.BOMB) this.blast(tx, ty, 2, t1);
-    else this.hit(to, 'blast', t1);
   }
   // what a hit on a cell is worth to the goals left
   worth(i) {
@@ -527,6 +527,8 @@ export class Game {
   // turn: a move was made (not the scissors) — burrs may grow and the boss counts it
   settle(moved, { turn = true } = {}) {
     let landed = moved;
+    // (counted before the move's steps are recorded, so the picture shows the moves left as they are)
+    const strike = turn && !!this.boss && this.boss.hp > 0 && --this.boss.timer <= 0;
     for (let round = 0; round < 60; round++) {
       const groups = this.findGroups();
       if (groups.length) this.clearGroups(groups, landed);
@@ -538,7 +540,7 @@ export class Game {
     }
     if (turn && !this.burrTaken) this.grow();
     this.checkDone();
-    if (turn && !this.done && this.boss && this.boss.hp > 0 && --this.boss.timer <= 0) { this.attack(); this.boss.timer = this.boss.every; }
+    if (strike) { this.boss.timer = this.boss.every; if (!this.done && this.boss.hp > 0) this.attack(); }
     if (!this.done && this.left > 0 && !this.hasMove()) this.shuffle();
   }
 

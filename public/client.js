@@ -99,7 +99,7 @@ function resize() {
   c = makeCanvas(document.body, c, { quality: quality.value });
   view.layout(c, win, HUD_H * win.ui);
   map.layout(win);
-  map.focus(progress.level);
+  map.setLevel(progress.level);
   dirty = true;
 }
 initShell({ resize });
@@ -125,7 +125,8 @@ loop((dt, now) => {
   }
   const onMap = mode === 'home' || mode === 'start';
   if (onMap) map.update(dt);
-  if (!(dirty || perf || (onMap ? mode === 'home' && map.live() : view.lively()))) return;
+  const breathing = mode === 'play' && !!game && !!game.boss && game.boss.hp > 0;   // a boss breathes, in play only
+  if (!(dirty || perf || (onMap ? mode === 'home' && map.live() : view.lively() || breathing))) return;
   dirty = false;
   if (mode === 'home' || mode === 'start' || !game) drawHome();
   else view.draw(c);
@@ -270,7 +271,7 @@ function showHome() {
   $('homeStars').textContent = String(starsTotal());
   $('homeCoins').textContent = String(progress.coins);
   $('homeLevel').textContent = t('level', progress.level);
-  map.focus(progress.level);
+  map.setLevel(progress.level);
   muffleMusic(false);
   updateHome();
 }
@@ -352,15 +353,20 @@ function startLevel() {
   begin(g, { more: false });
   saveRun();
 }
+// the level left on the table goes on; false when there is none that can (a level saved before it became a boss
+// level is not one: its board is of the old table)
+function resumeRun(kept) {
+  if (!kept || query.has('seed')) return false;
+  const lv = levelAt(kept.n), g = !!lv.boss === !!kept.g.boss ? Game.from(kept.g, lv) : null;
+  if (!g) { remove(RUN_KEY); return false; }
+  level = lv;
+  begin(g, { more: kept.more, leftAtDone: kept.leftAtDone || 0 });
+  hud(g.goals.map((x) => x.got), g.left);
+  return true;
+}
 // the play button: the level left on the table, if there is one, else the card of the next level
 function play() {
-  const kept = load(RUN_KEY, 1, null);
-  if (kept && !query.has('seed')) {
-    level = levelAt(kept.n);
-    const g = Game.from(kept.g, level);
-    if (g) { begin(g, { more: kept.more }); leftAtDone = kept.leftAtDone || 0; hud(g.goals.map((x) => x.got), g.left); return; }
-  }
-  showStart(progress.level);
+  if (!resumeRun(load(RUN_KEY, 1, null))) showStart(progress.level);
 }
 function showWin() {
   mode = 'win';
@@ -441,9 +447,8 @@ function drawHome() {
 }
 function openLevel(n) {
   const kept = load(RUN_KEY, 1, null);
-  if (kept && kept.n === n) { play(); return; }   // it is on the table: go on with it
-  remove(RUN_KEY);
-  showStart(n);
+  if (kept && kept.n === n && resumeRun(kept)) return;   // it is on the table: go on with it
+  showStart(n);   // (a level on the table stays there until another is started)
 }
 const onMapNow = (e) => mode === 'home' && !anySheetOpen() && !(e.target.closest && e.target.closest('button, a, .pill, input'));
 let mapPointer = null;
@@ -456,10 +461,17 @@ document.addEventListener('pointermove', (e) => { if (e.pointerId === mapPointer
 document.addEventListener('pointerup', (e) => {
   if (e.pointerId !== mapPointer) return;
   mapPointer = null;
-  const n = map.up(e.clientX, e.clientY);
-  if (n && mode === 'home') { sfx.tap(); openLevel(n); }
+  tapped = map.up(e.clientX, e.clientY);
 });
-document.addEventListener('pointercancel', (e) => { if (e.pointerId === mapPointer) { mapPointer = null; map.up(-999, -999); } });
+// The card opens on the click that follows the tap, not when the finger lifts: the click of a touch would land on
+// what the card has just put under the finger (its play button) and start the level at once.
+let tapped = 0;
+document.addEventListener('click', () => {
+  const n = tapped;
+  tapped = 0;
+  if (n && mode === 'home' && !anySheetOpen()) { sfx.tap(); openLevel(n); }
+});
+document.addEventListener('pointercancel', (e) => { if (e.pointerId === mapPointer) { mapPointer = null; tapped = 0; map.up(-999, -999); } });
 document.addEventListener('wheel', (e) => { if (onMapNow(e)) map.wheel(e.deltaY); }, { passive: true });
 
 // ---------- settings: the hint switch and the tries per level ----------

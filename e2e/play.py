@@ -125,6 +125,23 @@ def main():
         page.mouse.move(200, 300); page.mouse.down(); page.mouse.move(200, 420, steps=5); page.mouse.up()
         page.wait_for_timeout(300)
         c.ok(page.evaluate('__buttons.map.M.at') > at0 and page.evaluate('__buttons.mode') == 'home', 'the map is dragged with a finger')
+        # a touch on a level opens its card and no more (its click must not reach the card's play button under it)
+        page.evaluate('__buttons.home(); __buttons.map.focus(2)')
+        page.wait_for_timeout(300)
+        x, y = page.evaluate('__buttons.map.pos(2)')
+        page.touchscreen.tap(x, y)
+        page.wait_for_timeout(500)
+        c.ok(page.evaluate('__buttons.mode') == 'start', 'a touch on a level shows its card, the level does not start: ' + page.evaluate('__buttons.mode'))
+        page.click('#btnStartHome')
+        # looking around the map is kept when a card is closed
+        page.evaluate('__buttons.progress.level = 14; __buttons.home(); __buttons.map.M.at = 3.6')
+        page.wait_for_timeout(300)
+        x, y = page.evaluate('__buttons.map.pos(3)')
+        page.mouse.click(x, y)
+        page.wait_for_selector('#start:not([hidden])')
+        page.click('#btnStartHome')
+        c.ok(abs(page.evaluate('__buttons.map.M.at') - 3.6) < 0.01, 'the map stays where it was looked at')
+        page.evaluate('__buttons.progress.level = 2; __buttons.home()')
 
         # a boss level
         page.evaluate('__buttons.showStart(10)')
@@ -175,7 +192,7 @@ def main():
         # other screens
         for name, w, h in [('small', 320, 568), ('tablet', 1180, 820)]:
             page.set_viewport_size({'width': w, 'height': h})
-            page.evaluate('__buttons.showStart(20)')   # a boss: the tallest board
+            page.evaluate('__buttons.showStart(30)')   # a boss with ten rows: the tallest board
             page.click('#btnGo')
             page.wait_for_function('__buttons.mode === "play"')
             page.wait_for_timeout(400)

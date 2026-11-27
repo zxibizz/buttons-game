@@ -78,6 +78,9 @@ export function createMap({ sprites }) {
     if (jump) { M.at = bound(level + 0.6); M.to = null; M.vel = 0; } else M.to = bound(level + 0.6);
     wake();
   }
+  // the level to play as the page knows it: the map moves there only when it has changed (a look around the map is
+  // kept when a card is closed or the window turns)
+  function setLevel(level) { if (level !== M.level || !M.ready) { focus(level); M.ready = true; } else M.at = bound(M.at); }
   // the pin walks from a level just won to the next
   function walkTo(from, to) { walk = { from, to, at: time + 0.35 }; wake(); }
 
@@ -233,5 +236,5 @@ export function createMap({ sprites }) {
   }
   const walkT = () => walk.from + (walk.to - walk.from) * ease(clamp((time - walk.at) / 0.8, 0, 1));
 
-  return { M, layout, focus, walkTo, update, live, down, move, up, wheel, draw, levelAt, pos: (n) => [px(n), py(n)] };
+  return { M, layout, focus, setLevel, walkTo, update, live, down, move, up, wheel, draw, levelAt, pos: (n) => [px(n), py(n)] };
 }

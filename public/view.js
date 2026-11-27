@@ -46,7 +46,7 @@ export function createView(hooks = {}) {
     layerKey = '';
   }
   const busy = () => !!step || queue.length > 0;
-  const lively = () => busy() || parts.length > 0 || floats.length > 0 || !!hint || select >= 0 || !!wiggle || (!!game && !!game.boss && game.boss.hp > 0);   // (a boss breathes)
+  const lively = () => busy() || parts.length > 0 || floats.length > 0 || !!hint || select >= 0 || !!wiggle;
   function play(steps, fast = 1) {
     speed = fast;
     for (const s of steps) queue.push(s);
