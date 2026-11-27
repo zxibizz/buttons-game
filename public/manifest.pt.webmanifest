@@ -1,7 +1,7 @@
 {
   "name": "Botões",
   "short_name": "Botões",
-  "description": "Junte botões, decore os cômodos: sem anúncios, funciona offline",
+  "description": "Junte botões de três em três: sem anúncios, funciona offline",
   "lang": "pt",
   "start_url": "./",
   "scope": "./",

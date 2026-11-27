@@ -1,7 +1,7 @@
 {
   "name": "Knöpfe",
   "short_name": "Knöpfe",
-  "description": "Knöpfe sammeln, Zimmer einrichten: ohne Werbung, läuft offline",
+  "description": "Knöpfe zu dritt in eine Reihe: ohne Werbung, läuft offline",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

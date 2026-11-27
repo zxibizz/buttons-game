@@ -1,7 +1,7 @@
 // ko: the game's words (see en.js).
 export default {
   "app.name": "단추",
-  "app.desc": "단추를 맞추고 방을 꾸며요: 광고 없음, 오프라인 가능",
+  "app.desc": "단추를 세 개씩 맞춰요: 광고 없음, 오프라인 가능",
   "hub": "모든 게임",
   "a11y.stars": "별",
   "a11y.coins": "코인",

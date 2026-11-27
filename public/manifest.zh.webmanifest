@@ -1,7 +1,7 @@
 {
   "name": "纽扣",
   "short_name": "纽扣",
-  "description": "消除纽扣，布置房间：无广告，可离线玩",
+  "description": "三颗纽扣连成一排：无广告，可离线玩",
   "lang": "zh",
   "start_url": "./",
   "scope": "./",

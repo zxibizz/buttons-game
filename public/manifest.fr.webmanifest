@@ -1,7 +1,7 @@
 {
   "name": "Boutons",
   "short_name": "Boutons",
-  "description": "Alignez les boutons, décorez les pièces : sans pub, marche hors ligne",
+  "description": "Aligne les boutons par trois : sans pub, marche hors ligne",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

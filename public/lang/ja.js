@@ -1,7 +1,7 @@
 // ja: the game's words (see en.js).
 export default {
   "app.name": "ボタン",
-  "app.desc": "ボタンをそろえてお部屋をかざろう：広告なし、オフラインで遊べます",
+  "app.desc": "ボタンを3つそろえよう：広告なし、オフラインで遊べます",
   "hub": "すべてのゲーム",
   "a11y.stars": "星",
   "a11y.coins": "コイン",

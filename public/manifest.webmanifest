@@ -1,7 +1,7 @@
 {
   "name": "Buttons",
   "short_name": "Buttons",
-  "description": "Match the buttons, do up the rooms: no ads, works offline",
+  "description": "Match the buttons, three or more in a row: no ads, works offline",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

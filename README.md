@@ -1,6 +1,6 @@
 # Buttons (buttons-game)
 
-Match the buttons, do up the rooms: no ads, works offline.
+Match the buttons, three or more in a row: no ads, works offline.
 
 A match-3 game for the family, on a sewing box theme. Buttons of six colours, told apart by their shape too (round,
 flower, square, heart, drop, hexagon). A move swaps two neighbours — a finger pushes one onto the other, or two taps;

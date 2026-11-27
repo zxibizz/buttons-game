@@ -1,7 +1,7 @@
 // fr: the game's words (see en.js).
 export default {
   "app.name": "Boutons",
-  "app.desc": "Alignez les boutons, décorez les pièces : sans pub, marche hors ligne",
+  "app.desc": "Aligne les boutons par trois : sans pub, marche hors ligne",
   "hub": "Tous les jeux",
   "a11y.stars": "Étoiles",
   "a11y.coins": "Pièces",

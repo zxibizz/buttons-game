@@ -1,7 +1,7 @@
 // it: the game's words (see en.js).
 export default {
   "app.name": "Bottoni",
-  "app.desc": "Allinea i bottoni, arreda le stanze: senza pubblicità, funziona offline",
+  "app.desc": "Allinea i bottoni a tre a tre: senza pubblicità, funziona offline",
   "hub": "Tutti i giochi",
   "a11y.stars": "Stelle",
   "a11y.coins": "Monete",

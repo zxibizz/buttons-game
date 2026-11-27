@@ -1,7 +1,7 @@
 // es: the game's words (see en.js).
 export default {
   "app.name": "Botones",
-  "app.desc": "Junta botones, decora las habitaciones: sin anuncios, funciona sin conexión",
+  "app.desc": "Junta botones de tres en tres: sin anuncios, funciona sin conexión",
   "hub": "Todos los juegos",
   "a11y.stars": "Estrellas",
   "a11y.coins": "Monedas",

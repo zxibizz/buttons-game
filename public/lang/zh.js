@@ -1,7 +1,7 @@
 // zh: the game's words (see en.js).
 export default {
   "app.name": "纽扣",
-  "app.desc": "消除纽扣，布置房间：无广告，可离线玩",
+  "app.desc": "三颗纽扣连成一排：无广告，可离线玩",
   "hub": "全部游戏",
   "a11y.stars": "星星",
   "a11y.coins": "金币",

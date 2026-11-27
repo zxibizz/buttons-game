@@ -1,7 +1,7 @@
 // de: the game's words (see en.js).
 export default {
   "app.name": "Knöpfe",
-  "app.desc": "Knöpfe sammeln, Zimmer einrichten: ohne Werbung, läuft offline",
+  "app.desc": "Knöpfe zu dritt in eine Reihe: ohne Werbung, läuft offline",
   "hub": "Alle Spiele",
   "a11y.stars": "Sterne",
   "a11y.coins": "Münzen",

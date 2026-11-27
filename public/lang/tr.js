@@ -1,7 +1,7 @@
 // tr: the game's words (see en.js).
 export default {
   "app.name": "Düğmeler",
-  "app.desc": "Düğmeleri eşleştir, odaları döşe: reklamsız, çevrimdışı çalışır",
+  "app.desc": "Düğmeleri üçlü sıraya diz: reklamsız, çevrimdışı çalışır",
   "hub": "Tüm oyunlar",
   "a11y.stars": "Yıldızlar",
   "a11y.coins": "Paralar",

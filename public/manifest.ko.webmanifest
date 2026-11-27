@@ -1,7 +1,7 @@
 {
   "name": "단추",
   "short_name": "단추",
-  "description": "단추를 맞추고 방을 꾸며요: 광고 없음, 오프라인 가능",
+  "description": "단추를 세 개씩 맞춰요: 광고 없음, 오프라인 가능",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

@@ -1,7 +1,7 @@
 {
   "name": "Düğmeler",
   "short_name": "Düğmeler",
-  "description": "Düğmeleri eşleştir, odaları döşe: reklamsız, çevrimdışı çalışır",
+  "description": "Düğmeleri üçlü sıraya diz: reklamsız, çevrimdışı çalışır",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",

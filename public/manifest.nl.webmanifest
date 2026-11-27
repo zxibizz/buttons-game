@@ -1,7 +1,7 @@
 {
   "name": "Knopen",
   "short_name": "Knopen",
-  "description": "Knopen op een rij, kamers inrichten: zonder reclame, werkt offline",
+  "description": "Zet knopen drie op een rij: zonder reclame, werkt offline",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",

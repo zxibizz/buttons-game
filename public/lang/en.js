@@ -2,7 +2,7 @@
 // The shell's words (pause, settings, language…) come from kit/lang/. Every language has exactly these keys.
 export default {
   "app.name": "Buttons",
-  "app.desc": "Match the buttons, do up the rooms: no ads, works offline",
+  "app.desc": "Match the buttons, three or more in a row: no ads, works offline",
   "hub": "All games",
   "a11y.stars": "Stars",
   "a11y.coins": "Coins",

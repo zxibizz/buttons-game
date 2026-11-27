@@ -1,7 +1,7 @@
 {
   "name": "Botones",
   "short_name": "Botones",
-  "description": "Junta botones, decora las habitaciones: sin anuncios, funciona sin conexión",
+  "description": "Junta botones de tres en tres: sin anuncios, funciona sin conexión",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

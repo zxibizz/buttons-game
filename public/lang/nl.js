@@ -1,7 +1,7 @@
 // nl: the game's words (see en.js).
 export default {
   "app.name": "Knopen",
-  "app.desc": "Knopen op een rij, kamers inrichten: zonder reclame, werkt offline",
+  "app.desc": "Zet knopen drie op een rij: zonder reclame, werkt offline",
   "hub": "Alle spellen",
   "a11y.stars": "Sterren",
   "a11y.coins": "Munten",

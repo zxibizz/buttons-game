@@ -1,7 +1,7 @@
 // pl: the game's words (see en.js).
 export default {
   "app.name": "Guziki",
-  "app.desc": "Układaj guziki, urządzaj pokoje: bez reklam, działa offline",
+  "app.desc": "Układaj guziki po trzy w rzędzie: bez reklam, działa offline",
   "hub": "Wszystkie gry",
   "a11y.stars": "Gwiazdki",
   "a11y.coins": "Monety",

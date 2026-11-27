@@ -1,7 +1,7 @@
 {
   "name": "Bottoni",
   "short_name": "Bottoni",
-  "description": "Allinea i bottoni, arreda le stanze: senza pubblicità, funziona offline",
+  "description": "Allinea i bottoni a tre a tre: senza pubblicità, funziona offline",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

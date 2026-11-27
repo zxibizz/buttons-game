@@ -1,7 +1,7 @@
 {
   "name": "Guziki",
   "short_name": "Guziki",
-  "description": "Układaj guziki, urządzaj pokoje: bez reklam, działa offline",
+  "description": "Układaj guziki po trzy w rzędzie: bez reklam, działa offline",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",
