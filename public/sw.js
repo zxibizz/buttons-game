@@ -3,7 +3,11 @@
 const VERSION = '0.1.0';
 const ASSETS = [
   './',
+  'art.js',
+  'bot.js',
   'client.js',
+  'core.js',
+  'hubnav.js',
   'icons/apple-touch-icon.png',
   'icons/favicon-64.png',
   'icons/icon-192.png',
@@ -46,6 +50,8 @@ const ASSETS = [
   'lang/ru.js',
   'lang/tr.js',
   'lang/zh.js',
+  'level.js',
+  'levels.js',
   'manifest.de.webmanifest',
   'manifest.es.webmanifest',
   'manifest.fr.webmanifest',
@@ -59,7 +65,10 @@ const ASSETS = [
   'manifest.tr.webmanifest',
   'manifest.webmanifest',
   'manifest.zh.webmanifest',
+  'rooms.js',
+  'sounds.js',
   'version.js',
+  'view.js',
 ];
 importScripts('kit/sw-core.js');
 kitWorker({ app: 'buttons', version: VERSION, assets: ASSETS });

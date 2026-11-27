@@ -1,14 +1,14 @@
 {
-  "name": "Buttons",
-  "short_name": "Buttons",
-  "description": "Match the buttons, tidy the sewing box: no ads, works offline",
+  "name": "Bottoni",
+  "short_name": "Bottoni",
+  "description": "Allinea i bottoni, arreda le stanze: senza pubblicità, funziona offline",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#1b2233",
-  "theme_color": "#1b2233",
+  "background_color": "#c98f5a",
+  "theme_color": "#c98f5a",
   "icons": [
     {
       "src": "icons/icon-192.png",
