@@ -25,11 +25,11 @@ worn by what is taken on them); boxes (1–3 layers, broken by a match beside th
 tins (1–2 layers, only specials break them); burrs (a move that takes none lets one grow onto a neighbour); thimbles
 (brought down to the bottom). A level has at most four kinds of obstacle.
 
-Between levels: 1–3 stars for the moves left (thresholds set by the bot), coins (a win, the moves left — they turn into
-spools that go off — and a first win). Stars do up three rooms (the workshop, the tea room, the veranda): twelve places
-each, every thing in three looks to pick from; a change of look is free. Coins buy +5 moves once per try, scissors
-(snip one cell) and, from level 11, a ball of yarn or a rainbow button on the board at the start. Every level can be
-won without them. After level 120 the levels go on without end (41–120 again, mirrored, other goal colours).
+Between levels: 1–3 stars for the moves left (thresholds set by the bot; a level can be played again for more) and
+coins (a win, the moves left — they turn into spools that go off — and a first win). Coins buy +5 moves once per try,
+scissors (snip one cell) and, from level 11, a ball of yarn or a rainbow button on the board at the start. Every level
+can be won without them. After level 120 the levels go on without end (41–120 again, mirrored, other goal colours).
+(Rooms done up with the stars were in 0.4; the owner found them not worth it and they went in 0.5.0.)
 
 ## Layout
 
@@ -40,7 +40,7 @@ won without them. After level 120 the levels go on without end (41–120 again, 
   - `levels.js` — the 120 levels, **written by `tools/tune.mjs`**; `level.js` — a level by number (and the endless ones),
     stars, prices;
   - `view.js` — the board on the canvas: plays a move's steps back (swap, clear with the specials' effects, fall, a burr
-    growing, mixing); `art.js` — every thing drawn by code into sprites; `rooms.js` — the rooms and their things;
+    growing, mixing); `art.js` — every thing drawn by code into sprites;
   - `client.js` — screens, input, the progress between levels; `sounds.js` — sounds; `music/` — two music-box tracks
     (made for the game by a script: synthesized, no samples);
   - `hubnav.js` — the phone's back inside the hub (from the hub; not part of the kit): in a level the pause, on the

@@ -6,7 +6,6 @@
 - the level in progress goes on after a reload (the play button);
 - the bot plays level 1 to its win: the stars and coins of the win card are kept, the next level is offered;
 - a lost level offers +5 moves for coins once, and they are added;
-- the room: a place bought with stars shows its thing, the stars are spent;
 - the phone's back: in a level it pauses, on the home screen it leaves the page (hubnav.js);
 - the board fits a small phone, a big one and a tablet on its side.
 The shell itself (offline, update, iPhone window, languages) is checked by game-kit's e2e/shell.py.
@@ -133,21 +132,6 @@ def main():
         c.ok(page.evaluate('__buttons.mode') == 'pause', 'back in a level pauses it')
         page.click('#btnHome')
         page.wait_for_timeout(300)
-
-        # the room
-        page.evaluate('__buttons.progress.best[1] = 3; __buttons.progress.best[2] = 3')
-        page.click('#btnRoom')
-        page.wait_for_timeout(300)
-        stars = int(page.text_content('#roomStars'))
-        xy = page.evaluate('(() => { const b = __buttons.roomBox; return [b.x + 0.5 * b.size, b.y + 0.3 * b.size]; })()')   # the window (cost 2)
-        page.mouse.click(*xy)
-        page.wait_for_selector('.looks button')
-        page.locator('.looks button').nth(1).click()
-        page.wait_for_timeout(600)
-        page.screenshot(path=str(OUT / 'room.png'))
-        c.ok(page.evaluate('__buttons.progress.done.workshop && __buttons.progress.done.workshop.window') == 1, 'the window was bought in the second look')
-        c.ok(int(page.text_content('#roomStars')) == stars - 2, 'its stars were spent')
-        page.click('#btnRoomBack')
 
         # other screens
         for name, w, h in [('small', 320, 568), ('tablet', 1180, 820)]:

@@ -1,5 +1,5 @@
 // The page: screens, input, the progress between levels; the rules are in core.js, the board's picture in view.js,
-// the rooms in rooms.js. The shell (window, canvas, sound, saving, updates, languages, settings) comes from kit/.
+// the levels' table in levels.js. The shell (window, canvas, sound, saving, updates, languages, settings) comes from kit/.
 //
 // A move: a button is pushed onto its neighbour with a finger (or tapped, then the neighbour tapped); a special is
 // tapped to set it off. The move happens at once in the rules; the picture plays it back, and the next move is taken
@@ -19,18 +19,16 @@ import { Game, K, SPECIAL } from './core.js';
 import { levelAt, starsFor, COUNT, COINS, PRICE, BOOSTS_FROM, MORE_MOVES } from './level.js';
 import { createView } from './view.js';
 import { goalSprite, spriteOf, drawScissors, drawCoin, drawButton, drawSpool, drawYarn, drawRainbow, drawButterfly, icon } from './art.js';
-import { ROOMS, SCENE_H, currentRoom, roomDone, cheapest, drawRoom, placeAt, drawThing } from './rooms.js';
 import { hintMove } from './bot.js';
 import { sfx } from './sounds.js';
 
 addIcons({
-  house: 'M21 10c-1.1 0-2 .9-2 2v3H5v-3c0-1.1-.9-2-2-2s-2 .9-2 2v5c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2v-5c0-1.1-.9-2-2-2zm-3-5H6c-1.1 0-2 .9-2 2v2.15c1.16.41 2 1.51 2 2.82V14h12v-2.03c0-1.3.84-2.4 2-2.82V7c0-1.1-.9-2-2-2z',
   chart: 'M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z',
 });
 const SET_KEY = 'buttons.settings', SAVE_KEY = 'buttons.save', RUN_KEY = 'buttons.run';
 const settings = loadSettings(SET_KEY, { vol: 0.6, music: 0.4, haptic: true, hint: true });
-const progress = { level: 1, best: {}, coins: COINS.start, spent: 0, done: {}, tries: {}, wins: {}, ...load(SAVE_KEY, 2, {}) };
-for (const k of ['best', 'done', 'tries', 'wins']) if (!progress[k] || typeof progress[k] !== 'object') progress[k] = {};
+const progress = { level: 1, best: {}, coins: COINS.start, tries: {}, wins: {}, ...load(SAVE_KEY, 2, {}) };
+for (const k of ['best', 'tries', 'wins']) if (!progress[k] || typeof progress[k] !== 'object') progress[k] = {};
 const saveSettings = () => save(SET_KEY, settings);
 const saveProgress = () => save(SAVE_KEY, progress, 2);
 initAudio(settings, { tracks: ['sewing', 'garden'] });
@@ -38,10 +36,9 @@ const query = new URLSearchParams(location.search);
 const HINT_AFTER = 5;   // seconds without a move before the hint shows
 
 const starsTotal = () => Object.values(progress.best).reduce((a, b) => a + b, 0);
-const starsLeft = () => starsTotal() - progress.spent;
 
 // ---------- the level in play ----------
-// mode: home, start (the card before a level), play, finale (the moves left go off), pause, win, lose, room
+// mode: home, start (the card before a level), play, finale (the moves left go off), pause, win, lose
 let mode = 'home', game = null, level = null, run = null, time = 0, dirty = true;
 let chain = 0, idleAt = 0, scissors = false, ended = false, endAt = 0, leftAtDone = 0, bot = null, botAt = 0;
 const newSeed = () => (query.has('seed') ? Number(query.get('seed')) : Math.floor(Math.random() * 4294967296)) >>> 0;
@@ -117,11 +114,9 @@ loop((dt, now) => {
       if (m) view.setHint(m);
     }
   }
-  const room = mode === 'room';
-  if (!(dirty || perf || (room ? roomLive() : mode !== 'home' && mode !== 'start' && view.lively()))) return;
+  if (!(dirty || perf || (mode !== 'home' && mode !== 'start' && view.lively()))) return;
   dirty = false;
-  if (room) drawRoomScreen();
-  else if (mode === 'home' || mode === 'start' || !game) drawHome();
+  if (mode === 'home' || mode === 'start' || !game) drawHome();
   else view.draw(c);
   const work = performance.now() - t0;
   if (perf) { perf.draw(c.ctx, c.W, c.H, c.dpr, 'v' + VERSION); perf.frame(now, work); }
@@ -250,7 +245,7 @@ on('btnScissors', () => {
 });
 
 // ---------- screens ----------
-const screens = ['home', 'start', 'pause', 'win', 'lose', 'room'];
+const screens = ['home', 'start', 'pause', 'win', 'lose'];
 function show(id) {
   for (const s of screens) $(s).hidden = s !== id;
   const board = !!game && (id === null || id === 'pause' || id === 'win' || id === 'lose');
@@ -261,14 +256,12 @@ function show(id) {
 function showHome() {
   mode = 'home'; game = null; level = null;
   show('home');
-  $('homeStars').textContent = String(starsLeft());
+  $('homeStars').textContent = String(starsTotal());
   $('homeCoins').textContent = String(progress.coins);
   $('homeLevel').textContent = t('level', progress.level);
-  $('roomBadge').hidden = !canBuy();
   muffleMusic(false);
   updateHome();
 }
-const canBuy = () => { const k = currentRoom(progress.done); return !roomDone(progress.done, k) && starsLeft() >= cheapest(progress.done, k); };
 
 // the card before a level: its goals, its moves, a word about what is new, the boosters
 const boosts = { bomb: false, rainbow: false };
@@ -372,7 +365,6 @@ function showWin() {
     if (k < stars) setTimeout(() => { svgs[k].classList.add('on'); sfx.star(k); }, 250 + k * 280);
   }
   setTimeout(() => sfx.coin(), 250 + stars * 280);
-  $('winBadge').hidden = !canBuy();
   show('win');
 }
 function showLose() {
@@ -420,11 +412,9 @@ on('btnHome', () => { saveRun(); showHome(); });   // the level stays on the tab
 on('btnAgain', () => { remove(RUN_KEY); showStart(level.n); });
 on('btnNext', () => showStart(progress.level));
 on('btnWinHome', showHome);
-on('btnWinRoom', () => showRoom());
 on('btnRetry', () => { remove(RUN_KEY); showStart(level.n); });
 on('btnLoseHome', () => { remove(RUN_KEY); showHome(); });
 on('btnMore', moreMoves);
-on('btnRoom', () => showRoom());
 on('btnLevels', () => levelsSheet());
 
 // ---------- the levels: every one played so far, and the next ----------
@@ -444,81 +434,6 @@ function levelsSheet() {
   s.card.append(h, grid, doneButton(() => s.close()));
   s.show();
   requestAnimationFrame(() => { const cur = grid.querySelector('.cur'); if (cur) cur.scrollIntoView({ block: 'center' }); });
-}
-
-// ---------- the rooms ----------
-let roomK = 0, fresh = null, freshAt = 0, roomBox = { x: 0, y: 0, size: 0 };
-function showRoom() {
-  mode = 'room';
-  roomK = currentRoom(progress.done);
-  show('room');
-  syncRoom();
-}
-function syncRoom() {
-  $('roomName').textContent = t('room.' + ROOMS[roomK].id);
-  $('roomStars').textContent = String(starsLeft());
-  const msg = $('roomMsg');
-  const doneRoom = roomDone(progress.done, roomK);
-  msg.hidden = !doneRoom;
-  if (doneRoom) msg.textContent = roomK + 1 < ROOMS.length ? t('room.next', t('room.' + ROOMS[roomK + 1].id)) : t('room.all');
-  dirty = true;
-}
-on('roomMsg', () => { if (roomK + 1 < ROOMS.length) { roomK++; sfx.buy(); syncRoom(); } });
-on('btnRoomBack', showHome);
-const roomLive = () => true;   // the free spots glow
-function drawRoomScreen() {
-  const { ctx, dpr } = c;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  view.table(ctx, win.w, win.h);
-  const top = win.top + 64 * win.ui, bottom = win.h - win.insets.b - 80;
-  const size = Math.min(win.w - 24 - win.insets.l - win.insets.r, (bottom - top) / SCENE_H, 560);
-  roomBox = { x: (win.w - size) / 2, y: top + Math.max(0, (bottom - top - size * SCENE_H) / 2), size };
-  ctx.fillStyle = 'rgba(60,30,10,.3)'; ctx.beginPath(); ctx.roundRect(roomBox.x + 3, roomBox.y + 6, size, size * SCENE_H, size * 0.04); ctx.fill();
-  drawRoom(ctx, roomK, progress.done, { ...roomBox, stars: starsLeft(), time, fresh, freshAt });
-}
-document.addEventListener('click', (e) => {
-  if (mode !== 'room' || !c || (e.target !== c.cv && e.target !== $('room')) || anySheetOpen()) return;   // the screen lies over the canvas
-  const sx = (e.clientX - roomBox.x) / roomBox.size, sy = (e.clientY - roomBox.y) / roomBox.size;
-  const p = placeAt(roomK, sx, sy);
-  if (!p) return;
-  const got = (progress.done[ROOMS[roomK].id] || {})[p.id];
-  if (got === undefined && starsLeft() < p.cost) { sfx.bounce(); toast(t('room.need', p.cost - starsLeft())); return; }
-  looksSheet(p, got);
-});
-function toast(text) {
-  const msg = $('roomMsg');
-  if (!msg.hidden && roomDone(progress.done, roomK)) return;
-  msg.hidden = false; msg.textContent = text;
-  clearTimeout(toast.tm); toast.tm = setTimeout(syncRoom, 1800);
-}
-// three looks of a thing; the first pick pays, a change later is free
-function looksSheet(p, got) {
-  if ($('looksSheet')) return;
-  const s = sheet('looksSheet', { label: t('room.pick'), onClose: () => s.el.remove() });
-  const h = document.createElement('h2'); h.textContent = t('room.pick');
-  const row = document.createElement('div'); row.className = 'looks';
-  for (let look = 0; look < 3; look++) {
-    const b = document.createElement('button');
-    if (got === look) b.classList.add('on');
-    const cv = document.createElement('canvas'); cv.width = 172; cv.height = 192;
-    drawThing(cv.getContext('2d'), roomK, p, look, 6, 6, 160, 180);
-    b.append(cv);
-    b.addEventListener('click', () => {
-      const id = ROOMS[roomK].id;
-      if (got === undefined) { if (starsLeft() < p.cost) return; progress.spent += p.cost; }
-      progress.done[id] = { ...(progress.done[id] || {}), [p.id]: look };
-      saveProgress();
-      fresh = p.id; freshAt = time;
-      sfx.buy();
-      s.close();
-      syncRoom();
-    });
-    row.append(b);
-  }
-  const cost = document.createElement('div'); cost.className = 'sub';
-  cost.textContent = got === undefined ? t('room.cost', p.cost) : t('room.change');
-  s.card.append(h, row, cost, doneButton(() => s.close()));
-  s.show();
 }
 
 // ---------- behind the menus: buttons and spools lying on the table ----------
@@ -575,7 +490,7 @@ const sets = settingsSheet(settings, { save: saveSettings, music: true, preview:
 on('btnLang', () => langs.open());
 $('btnHub').hidden = !IN_HUB;   // a button back to the hub when opened inside it
 $('btnHub').addEventListener('click', (e) => { e.preventDefault(); toHub(); });
-// the phone's back: in a level the pause (nothing in the pause itself), on the cards and in the rooms the home screen,
+// the phone's back: in a level the pause (nothing in the pause itself), on the cards the home screen,
 // on the home screen the hub (hubnav.js)
 initNav({
   inside: () => mode !== 'home',
@@ -583,7 +498,7 @@ initNav({
     if (anySheetOpen()) return;
     if (mode === 'play') pause();
     else if (mode === 'lose') { remove(RUN_KEY); showHome(); }
-    else if (mode === 'start' || mode === 'win' || mode === 'room') showHome();
+    else if (mode === 'start' || mode === 'win') showHome();
   },
 });
 on('btnSet', () => sets.open());
@@ -592,4 +507,4 @@ initUpdate({ button: $('btnUpdate'), idle: () => mode === 'home' && !anySheetOpe
 versionLabel($('home'), VERSION);
 document.title = t('app.name');
 showHome();
-window.__buttons = { get mode() { return mode; }, get game() { return game; }, get level() { return level; }, get roomBox() { return roomBox; }, progress, view, move, play, showStart, startLevel };   // for the browser checks
+window.__buttons = { get mode() { return mode; }, get game() { return game; }, get level() { return level; }, progress, view, move, play, showStart, startLevel };   // for the browser checks
