@@ -29,9 +29,10 @@ addIcons({
 });
 const SET_KEY = 'buttons.settings', SAVE_KEY = 'buttons.save', RUN_KEY = 'buttons.run';
 const settings = loadSettings(SET_KEY, { vol: 0.6, music: 0.4, haptic: true, hint: true });
-const progress = { level: 1, best: {}, coins: COINS.start, spent: 0, done: {}, tries: {}, wins: {}, ...load(SAVE_KEY, 1, {}) };
+const progress = { level: 1, best: {}, coins: COINS.start, spent: 0, done: {}, tries: {}, wins: {}, ...load(SAVE_KEY, 2, {}) };
+for (const k of ['best', 'done', 'tries', 'wins']) if (!progress[k] || typeof progress[k] !== 'object') progress[k] = {};
 const saveSettings = () => save(SET_KEY, settings);
-const saveProgress = () => save(SAVE_KEY, progress);
+const saveProgress = () => save(SAVE_KEY, progress, 2);
 initAudio(settings, { tracks: ['sewing', 'garden'] });
 const query = new URLSearchParams(location.search);
 const HINT_AFTER = 5;   // seconds without a move before the hint shows
@@ -396,7 +397,8 @@ function moreMoves() {
   if (run.more || progress.coins < PRICE.more || mode !== 'lose') return;
   progress.coins -= PRICE.more; saveProgress();
   run.more = true;
-  game.extra += MORE_MOVES;
+  const steps = game.addMoves(MORE_MOVES);
+  if (steps && steps.length) view.play(steps);
   ended = false; mode = 'play'; idleAt = time;
   saveRun();
   hud(game.goals.map((x) => x.got), game.left);
@@ -405,7 +407,10 @@ function moreMoves() {
   sfx.buy();
 }
 function pause() { if (mode !== 'play') return; mode = 'pause'; press = null; show('pause'); }
-function resume() { mode = 'play'; idleAt = time; show(null); }
+function resume() {
+  mode = 'play'; idleAt = time; show(null);
+  if (game.lost) showLose();   // lost just before the pause: its card was waiting
+}
 on('btnPlay', play);
 on('btnGo', startLevel);
 on('btnStartHome', showHome);

@@ -322,7 +322,7 @@ export class Game {
       if (how === 'blast') return;
     }
     if (k === K.EMPTY) {
-      if (how === 'blast') this.wear(i, t);
+      if (how === 'blast' && !(this.worn && this.worn.has(i))) this.wear(i, t);
       return;
     }
     if (k === K.BTN) {
@@ -441,7 +441,7 @@ export class Game {
   // takes every button of colour c; with make, turns them into that special first, and they all go off
   rainbow(i, c, t, make) {
     const [x, y] = this.xy(i), targets = [];
-    for (let j = 0; j < this.N; j++) if (this.kind[j] === K.BTN && this.color[j] === c) {
+    for (let j = 0; j < this.N; j++) if (this.kind[j] === K.BTN && this.color[j] === c && !(make && this.lock[j])) {
       const [jx, jy] = this.xy(j);
       targets.push([j, Math.hypot(jx - x, jy - y)]);
     }
@@ -466,24 +466,23 @@ export class Game {
     }
     this.clearCell(a); this.clearCell(b);
     this.wear(a, t); this.wear(b, t);
+    this.worn = new Set([a, b]);   // their patches have had their layer: the combo's own blasts pass them by
     if (this.record) st.fx.push({ type: 'combo', x, y, t });
     const has = (k) => ka === k || kb === k;
     if (ka === K.RAINBOW && kb === K.RAINBOW) {
       // everything on the board, from the middle out
-      for (let i = 0; i < this.N; i++) if (this.mask[i]) { const [ix, iy] = this.xy(i); this.hit(i, 'blast', 0.1 + Math.hypot(ix - x, iy - y) * 0.04); }
+      for (let i = 0; i < this.N; i++) if (this.mask[i] && i !== a && i !== b) { const [ix, iy] = this.xy(i); this.hit(i, 'blast', 0.1 + Math.hypot(ix - x, iy - y) * 0.04); }
       if (this.record) st.fx.push({ type: 'wave', x, y, t });
     } else if (has(K.RAINBOW)) {
       const other = ka === K.RAINBOW ? kb : ka;
       this.rainbow(b, this.commonColour(), t, isLine(other) ? 'line' : other);
     } else if (isLine(ka) && isLine(kb)) {
       this.beam(x, y, 'h', t); this.beam(x, y, 'v', t);
-      this.hit(b, 'blast', t);
     } else if (has(K.BOMB) && (isLine(ka) || isLine(kb))) {
       for (let d = -1; d <= 1; d++) {
         if (y + d >= 0 && y + d < this.H) this.beam(x, y + d, 'h', t + Math.abs(d) * 0.04);
         if (x + d >= 0 && x + d < this.W) this.beam(x + d, y, 'v', t + Math.abs(d) * 0.04);
       }
-      this.hit(b, 'blast', t);
     } else if (ka === K.BOMB && kb === K.BOMB) {
       this.blast(x, y, 4, t);
     } else if (ka === K.FLY && kb === K.FLY) {
@@ -493,10 +492,11 @@ export class Game {
       const carry = ka === K.FLY ? kb : ka;
       this.fly(b, t, carry);
     }
+    this.worn = null;
   }
 
   // ---------- after a move: matches, falling, again until still ----------
-  settle(moved) {
+  settle(moved, { grow = true } = {}) {
     let landed = moved;
     for (let round = 0; round < 60; round++) {
       const groups = this.findGroups();
@@ -507,7 +507,7 @@ export class Game {
       if (!groups.length && !fell.length && !out) break;
       landed = fell;
     }
-    if (!this.burrTaken) this.grow();
+    if (grow && !this.burrTaken) this.grow();
     this.checkDone();
     if (!this.done && this.left > 0 && !this.hasMove()) this.shuffle();
   }
@@ -704,19 +704,14 @@ export class Game {
       this.close();
       this.fall();
     }
-    // specials still on the board go off too
-    for (let round = 0; round < 10; round++) {
+    // specials still on the board go off too, and the matches that fall into place, until nothing is left
+    for (let round = 0; round < 20; round++) {
       const sp = [];
       for (let i = 0; i < this.N; i++) if (SPECIAL(this.kind[i])) sp.push(i);
-      if (!sp.length) break;
+      const g = sp.length ? [] : this.findGroups();
+      if (!sp.length && !g.length) break;
       sp.forEach((i, k) => { if (SPECIAL(this.kind[i])) this.fireOne(i, -1, k * 0.08); });
-      this.close();
-      this.fall();
-    }
-    for (let round = 0; round < 30; round++) {
-      const g = this.findGroups();
-      if (!g.length) break;
-      this.clearGroups(g, []);
+      if (g.length) this.clearGroups(g, []);
       this.close();
       this.fall();
     }
@@ -727,17 +722,27 @@ export class Game {
 
   // a cell broken without a move (the hammer bought with coins)
   hammer(i) {
-    if (!this.mask[i] || this.done) return { ok: false, steps: [] };
+    if (!this.mask[i] || this.done || this.lost) return { ok: false, steps: [] };
     const k = this.kind[i];
     if (k === K.EMPTY || k === K.THIMBLE) return { ok: false, steps: [] };
     this.begin();
     if (k === K.BOX || k === K.STONE) this.hp[i] = 1;
     this.open();
     this.hit(i, 'blast', 0);
-    this.cur.fx.push({ type: 'hammer', x: i % this.W, y: (i / this.W) | 0, t: 0 });
-    this.settle([]);
+    if (this.record) this.cur.fx.push({ type: 'hammer', x: i % this.W, y: (i / this.W) | 0, t: 0 });
+    this.settle([], { grow: false });   // no move was made: no burr grows
     return this.end();
   }
+  // moves bought after the level was lost; a board left with no move is mixed (its steps returned for the picture)
+  addMoves(n) {
+    this.extra += n;
+    this.begin();
+    if (!this.done && !this.hasMove()) this.shuffle();
+    const steps = this.steps;
+    this.steps = null;
+    return steps;
+  }
+
   // a special put on the board before the level starts (bought with coins): on a random loose button
   place(kind) {
     const btns = [];

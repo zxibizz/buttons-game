@@ -180,3 +180,22 @@ test('bot: the casual bot wins a sample of levels within their moves about as of
     assert.ok(wins / R >= 0.5, `level ${n}: ${wins}/${R}`);
   }
 });
+
+test('rules: two specials wear the patch where they meet once; a rainbow combo leaves knotted buttons knotted; bought moves get a board with a move', () => {
+  let g = board(['12341', '23412', 'HV234', '41234'], { goals: [['patch']], patch: ['.....', '.....', '22...', '.....'] });
+  g.swap(10, 11);
+  assert.ok(g.patch[10] >= 1 && g.patch[11] >= 1, `one layer each, not two: ${g.patch[10]} ${g.patch[11]}`);
+  g = board(['00341', '23412', 'RX234', '41234'], { goals: [['lock']], locks: [0], colors: 5 });
+  g.color[10] = -1;
+  g.swap(10, 11);
+  assert.ok(g.lock[0] === 0 ? g.goals[0].got === 1 : g.goals[0].got === 0, 'a knot is gone only when counted');
+  g = board(['0123', '1230', '2301', '3012'], { colors: 4, moves: 1 });
+  g.used = 1;
+  const steps = g.addMoves(5);
+  assert.equal(g.left, 5);
+  assert.ok(g.hasMove(), 'mixed');
+  assert.ok(steps.some((s) => s.type === 'shuffle'));
+  assert.equal(g.hammer(0).ok, true, 'scissors work in play');
+  g.used = g.moves + g.extra;
+  assert.equal(g.hammer(1).ok, false, 'not on a lost level');
+});

@@ -77,7 +77,7 @@ Written by `node tools/tune.mjs` (2026-11-27): each level played 240 times by th
 | 71 | normal | 10 | 3/5 | 17% | 79% | 90% | 50% | box | losses end far from the goal (42% done) |
 | 72 | normal | 37 | 10/20 | 15% | 77% | 99% | 70% | box |  |
 | 73 | easy | 39 | 16/22 | 16% | 89% | 100% | 94% | stone, patch |  |
-| 74 | normal | 40 | 13/22 | 9% | 75% | 95% | 67% | stone, lock |  |
+| 74 | normal | 40 | 13/22 | 9% | 75% | 95% | 75% | stone, lock |  |
 | 75 | hard | 23 | 5/10 | 5% | 54% | 75% | 33% | box, patch |  |
 | 76 | easy | 16 | 8/10 | 18% | 89% | 99% | 88% | box, burr |  |
 | 77 | normal | 23 | 6/10 | 49% | 76% | 86% | 78% | box |  |
@@ -93,11 +93,11 @@ Written by `node tools/tune.mjs` (2026-11-27): each level played 240 times by th
 | 87 | normal | 19 | 8/12 | 35% | 77% | 98% | 75% | box |  |
 | 88 | normal | 32 | 12/18 | 20% | 75% | 95% | 90% | patch | early: 90% done at half the moves |
 | 89 | hard | 22 | 6/10 | 5% | 52% | 73% | 65% | box, stone, patch |  |
-| 90 | easy | 11 | 4/6 | 24% | 90% | 94% | 85% | burr |  |
+| 90 | easy | 10 | 3/5 | 23% | 89% | 93% | 83% | burr |  |
 | 91 | easy | 20 | 8/12 | 8% | 90% | 93% | 90% | patch |  |
-| 92 | normal | 31 | 12/16 | 18% | 75% | 98% | 82% | lock, patch |  |
+| 92 | normal | 31 | 12/16 | 18% | 76% | 98% | 82% | lock, patch |  |
 | 93 | normal | 23 | 7/11 | 23% | 77% | 96% | 78% | patch |  |
-| 94 | normal | 25 | 7/12 | 28% | 79% | 90% | 74% | lock |  |
+| 94 | normal | 25 | 7/12 | 29% | 79% | 90% | 74% | lock |  |
 | 95 | hard | 14 | 6/9 | 5% | 51% | 75% | 69% | box, burr |  |
 | 96 | normal | 23 | 7/12 | 33% | 75% | 91% | 50% | box |  |
 | 97 | normal | 35 | 13/20 | 46% | 77% | 93% | 70% | box | mixed 1.3 times a game |
@@ -116,7 +116,7 @@ Written by `node tools/tune.mjs` (2026-11-27): each level played 240 times by th
 | 110 | easy | 15 | 5/8 | 25% | 91% | 99% | 83% | burr |  |
 | 111 | easy | 20 | 9/12 | 15% | 89% | 98% | 90% | patch |  |
 | 112 | normal | 40 | 13/21 | 18% | 68% | 99% | 69% | lock, patch | too hard: 68% at 40 moves |
-| 113 | normal | 23 | 8/11 | 15% | 78% | 94% | 83% | patch |  |
+| 113 | normal | 22 | 7/10 | 10% | 75% | 93% | 83% | patch |  |
 | 114 | normal | 20 | 5/9 | 13% | 75% | 91% | 73% | lock |  |
 | 115 | hard | 16 | 8/11 | 8% | 51% | 80% | 77% | box, burr |  |
 | 116 | normal | 23 | 7/12 | 32% | 75% | 89% | 50% | box |  |
