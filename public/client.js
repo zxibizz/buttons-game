@@ -170,6 +170,13 @@ function hud(got, left) {
   });
   $('movesN').textContent = String(Math.max(0, left));
   $('moves').classList.toggle('low', left <= 3);
+  // the stars a win would bring with these moves to spare (once the goals are met, the stars are settled)
+  const stars = starsFor(level, leftAtDone || left), marks = $('mstars').children;
+  for (let k = 0; k < 3; k++) {
+    const on = k < stars;
+    if (!on && marks[k].classList.contains('on')) { marks[k].classList.remove('out'); void marks[k].getBoundingClientRect(); marks[k].classList.add('out'); }
+    marks[k].classList.toggle('on', on);
+  }
   $('coinsHud').textContent = String(progress.coins);
   $('btnScissors').disabled = progress.coins < PRICE.scissors && !scissors;
 }
@@ -207,7 +214,7 @@ function settled() {
     mode = 'finale';
     const r = game.finale();
     run.bonus = r.bonus;
-    view.play(r.steps, 1.5);
+    view.play(r.steps, Math.min(4, 1.5 + 0.2 * r.bonus));   // the more moves left over, the quicker each goes
     if (r.bonus) view.float(t('finale'), view.L.bx + view.L.bw / 2, view.L.by + view.L.bh * 0.4, '#ffe9a6');
     endAt = time + 0.6;
     sfx.win();
@@ -221,6 +228,7 @@ const saveRun = () => { if (game && run) save(RUN_KEY, { n: level.n, g: game.toJ
 // ---------- input on the board ----------
 let press = null;
 document.addEventListener('pointerdown', (e) => {
+  if (mode === 'finale' && c && e.target === c.cv) { view.hurry(8); return; }   // a touch runs the end of a won level through
   if (mode !== 'play' || !c || e.target !== c.cv || (e.pointerType === 'mouse' && e.button !== 0)) return;
   const i = view.cellAt(e.clientX, e.clientY);
   if (i < 0) { view.select(-1); dirty = true; return; }
@@ -302,6 +310,7 @@ function showStart(n) {
     g.append(el);
   }
   $('startMoves').textContent = t('movesN', level.moves);
+  $('startStars').textContent = t('stars.rule', level.stars[0], level.stars[1]);
   const tip = $('startTip');
   tip.textContent = '';
   if (level.tip) {
@@ -388,6 +397,7 @@ function showWin() {
   if (n >= progress.level) progress.level = n + 1;
   saveProgress();
   $('winCoins').textContent = '+' + coins;
+  $('winLeft').textContent = t('stars.left', leftAtDone);
   const svgs = $('winStars').children;
   for (let k = 0; k < 3; k++) {
     svgs[k].classList.remove('on');

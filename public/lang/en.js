@@ -46,4 +46,6 @@ export default {
   "tip.boss.cat": "Shoo the kitten away: match buttons right under it and hit it with specials. Every few moves it ties knots.",
   "tip.boss.mouse": "Shoo the mouse away: match buttons right under it and hit it with specials. Every few moves it packs buttons into boxes.",
   "tip.boss.burr": "Shoo the burr king away: match buttons right under him and hit him with specials. Every few moves he throws a burr.",
+  "stars.rule": (a, b) => `Stars are for moves to spare: ★★ from ${a}, ★★★ from ${b}`,
+  "stars.left": (n) => `Moves to spare: ${n}`,
 };

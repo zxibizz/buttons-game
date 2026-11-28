@@ -45,4 +45,6 @@ export default {
   "tip.boss.cat": "Scaccia il gattino: allinea proprio sotto di lui e colpiscilo con gli speciali. Ogni poche mosse fa dei nodi.",
   "tip.boss.mouse": "Scaccia il topolino: allinea proprio sotto di lui e colpiscilo con gli speciali. Ogni poche mosse chiude i bottoni nelle scatole.",
   "tip.boss.burr": "Scaccia il re lappola: allinea proprio sotto di lui e colpiscilo con gli speciali. Ogni poche mosse lancia una lappola.",
+  "stars.rule": (a, b) => `Le stelle premiano le mosse avanzate: ★★ da ${a}, ★★★ da ${b}`,
+  "stars.left": (n) => `Mosse avanzate: ${n}`,
 };

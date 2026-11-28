@@ -45,4 +45,6 @@ export default {
   "tip.boss.cat": "Przegoń kotka: układaj guziki tuż pod nim i uderzaj go specjalnymi. Co kilka ruchów wiąże supełki.",
   "tip.boss.mouse": "Przegoń myszkę: układaj guziki tuż pod nią i uderzaj ją specjalnymi. Co kilka ruchów chowa guziki do pudełek.",
   "tip.boss.burr": "Przegoń króla rzepów: układaj guziki tuż pod nim i uderzaj go specjalnymi. Co kilka ruchów rzuca rzep.",
+  "stars.rule": (a, b) => `Gwiazdki są za zapas ruchów: ★★ od ${a}, ★★★ od ${b}`,
+  "stars.left": (n) => `Zapas ruchów: ${n}`,
 };

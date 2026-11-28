@@ -34,7 +34,9 @@ The home screen is the map: the levels are knots on a stitched path that winds u
 fabric, the boss at its end. The path is sewn as far as the player has come, a pin marks the level to play; the map is
 dragged with a finger, a tap on an open level plays it again. After a win the pin walks on to the next level.
 
-Between levels: 1–3 stars for the moves left (thresholds set by the bot; a level can be played again for more) and
+Between levels: 1–3 stars for the moves to spare when the goals are met (two thresholds a level, set by the bot; told
+on the level's card, shown as three stars under the move counter that go out as the moves run down, and on the win
+card; a level can be played again for more) and
 coins (a win, the moves left — they turn into spools that go off — and a first win). Coins buy +5 moves once per try,
 scissors (snip one cell) and, from level 11, a ball of yarn or a rainbow button on the board at the start. Every level
 can be won without them. After level 120 the levels go on without end (41–120 again, mirrored, other goal colours).

@@ -45,4 +45,6 @@ export default {
   "tip.boss.cat": "Chasse le chaton : aligne juste sous lui et frappe-le avec des spéciaux. Tous les quelques coups, il fait des nœuds.",
   "tip.boss.mouse": "Chasse la souris : aligne juste sous elle et frappe-la avec des spéciaux. Tous les quelques coups, elle range des boutons dans des boîtes.",
   "tip.boss.burr": "Chasse le roi bardane : aligne juste sous lui et frappe-le avec des spéciaux. Tous les quelques coups, il lance une bardane.",
+  "stars.rule": (a, b) => `Les étoiles récompensent les coups restants : ★★ dès ${a}, ★★★ dès ${b}`,
+  "stars.left": (n) => `Coups restants : ${n}`,
 };

@@ -40,7 +40,15 @@
   .hud { gap: 8px; }
   .moves { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: #fffaf0; color: var(--ink);
     box-shadow: 0 3px 0 #b57a47, 0 6px 14px rgba(60, 30, 10, .25); line-height: 1; flex: none; }
+  .moves { position: relative; }
   .moves b { font-size: 24px; font-weight: 900; }
+  /* the stars a win would bring now: they go out as the moves to spare run down */
+  .mstars { position: absolute; left: 50%; bottom: -11px; translate: -50% 0; display: flex; gap: 1px; padding: 2px 5px; border-radius: 9px; background: var(--ink); }
+  .mstars svg { width: 12px; height: 12px; color: rgba(255, 255, 255, .25); transition: color .3s; }
+  .mstars svg.on { color: #ffd23f; }
+  .mstars svg.out { animation: btn-out .5s ease-out; }
+  @keyframes btn-out { 30% { transform: scale(1.7); color: #ff8a5c; } }
+  .card .rule { margin: -6px 0 0; font-size: 13px; font-weight: 700; opacity: .7; line-height: 1.3; }
   .moves small { font-size: 10px; font-weight: 700; opacity: .7; margin-top: -10px; }
   .moves.low b { color: #d23a3a; }
   .goals { display: flex; gap: 6px; padding: 5px 10px; border-radius: 30px; background: rgba(255, 250, 240, .9); box-shadow: 0 3px 12px rgba(60, 30, 10, .22); }
@@ -95,7 +103,7 @@
 <body>
 <div class="hud" id="hud" hidden>
   <button class="ib solid" id="btnPause" data-t-aria="kit.pause"><svg><use href="#i-pause"/></svg></button>
-  <div class="moves" id="moves"><b id="movesN">0</b><small data-t="moves">moves</small></div>
+  <div class="moves" id="moves"><b id="movesN">0</b><small data-t="moves">moves</small><span class="mstars" id="mstars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span></div>
   <div class="goals" id="goals"></div>
 </div>
 <div class="tools-bar" id="tools" hidden>
@@ -127,6 +135,7 @@
     <div class="hard" id="startHard" data-t="hard" hidden></div>
     <div class="goals" id="startGoals"></div>
     <div class="sub" id="startMoves"></div>
+    <div class="rule" id="startStars"></div>
     <div class="tip" id="startTip"></div>
     <div class="boosts" id="boosts"></div>
     <button class="cta" id="btnGo" data-t-aria="kit.play"><svg><use href="#i-play"/></svg></button>
@@ -152,6 +161,7 @@
   <div class="card" role="dialog" aria-modal="true">
     <h2 id="winTitle" data-t="win"></h2>
     <div class="stars" id="winStars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></div>
+    <div class="rule" id="winLeft"></div>
     <div class="gain"><span class="chip num"><img class="coin" alt=""><span id="winCoins">0</span></span></div>
     <button class="cta" id="btnNext" data-t-aria="next"><svg><use href="#i-play"/></svg></button>
     <div class="acts">

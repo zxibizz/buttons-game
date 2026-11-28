@@ -473,7 +473,7 @@ export function createView(hooks = {}) {
   }
 
   return {
-    L, layout, setGame, play, bounce, update, draw, busy, lively, cellAt, float, spark,
+    L, layout, setGame, play, bounce, update, draw, busy, lively, cellAt, float, spark, hurry: (k) => { speed = Math.max(speed, k); },
     select: (i) => { select = i; }, get selected() { return select; }, setHint, clearHint: () => { hint = null; },
     cellXY: (i) => [cx(i), cy(i)], sprites: () => sp, table,
   };

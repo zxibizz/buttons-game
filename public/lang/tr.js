@@ -45,4 +45,6 @@ export default {
   "tip.boss.cat": "Kedi yavrusunu kovala: tam altında eşleştir ve özel parçalarla vur. Birkaç hamlede bir düğüm atar.",
   "tip.boss.mouse": "Fareyi kovala: tam altında eşleştir ve özel parçalarla vur. Birkaç hamlede bir düğmeleri kutulara koyar.",
   "tip.boss.burr": "Pıtrak kralını kovala: tam altında eşleştir ve özel parçalarla vur. Birkaç hamlede bir pıtrak atar.",
+  "stars.rule": (a, b) => `Yıldızlar artan hamleler için: ★★ ${a} ve üzeri, ★★★ ${b} ve üzeri`,
+  "stars.left": (n) => `Artan hamle: ${n}`,
 };

@@ -45,4 +45,6 @@ export default {
   "tip.boss.cat": "Espanta al gatito: haz filas justo debajo de él y golpéalo con especiales. Cada pocas jugadas hace nudos.",
   "tip.boss.mouse": "Espanta al ratón: haz filas justo debajo de él y golpéalo con especiales. Cada pocas jugadas mete botones en cajas.",
   "tip.boss.burr": "Espanta al rey abrojo: haz filas justo debajo de él y golpéalo con especiales. Cada pocas jugadas lanza un abrojo.",
+  "stars.rule": (a, b) => `Las estrellas son por movimientos sobrantes: ★★ desde ${a}, ★★★ desde ${b}`,
+  "stars.left": (n) => `Movimientos sobrantes: ${n}`,
 };

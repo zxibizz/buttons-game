@@ -45,4 +45,6 @@ export default {
   "tip.boss.cat": "Espante o gatinho: alinhe logo abaixo dele e acerte-o com especiais. A cada poucas jogadas ele dá nós.",
   "tip.boss.mouse": "Espante o ratinho: alinhe logo abaixo dele e acerte-o com especiais. A cada poucas jogadas ele guarda botões em caixas.",
   "tip.boss.burr": "Espante o rei carrapicho: alinhe logo abaixo dele e acerte-o com especiais. A cada poucas jogadas ele joga um carrapicho.",
+  "stars.rule": (a, b) => `As estrelas são pelas jogadas que sobram: ★★ a partir de ${a}, ★★★ a partir de ${b}`,
+  "stars.left": (n) => `Jogadas que sobraram: ${n}`,
 };

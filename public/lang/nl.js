@@ -45,4 +45,6 @@ export default {
   "tip.boss.cat": "Jaag het katje weg: maak rijen vlak onder hem en raak hem met specials. Om de paar zetten legt hij knopen.",
   "tip.boss.mouse": "Jaag de muis weg: maak rijen vlak onder haar en raak haar met specials. Om de paar zetten stopt ze knopen in doosjes.",
   "tip.boss.burr": "Jaag de kliskoning weg: maak rijen vlak onder hem en raak hem met specials. Om de paar zetten gooit hij een klis.",
+  "stars.rule": (a, b) => `Sterren krijg je voor zetten die over zijn: ★★ vanaf ${a}, ★★★ vanaf ${b}`,
+  "stars.left": (n) => `Zetten over: ${n}`,
 };

@@ -45,4 +45,6 @@ export default {
   "tip.boss.cat": "Verscheuche das Kätzchen: Bilde Reihen direkt unter ihm und triff es mit Spezialteilen. Alle paar Züge macht es Knoten.",
   "tip.boss.mouse": "Verscheuche die Maus: Bilde Reihen direkt unter ihr und triff sie mit Spezialteilen. Alle paar Züge packt sie Knöpfe in Schachteln.",
   "tip.boss.burr": "Verscheuche den Klettenkönig: Bilde Reihen direkt unter ihm und triff ihn mit Spezialteilen. Alle paar Züge wirft er eine Klette.",
+  "stars.rule": (a, b) => `Sterne gibt es für übrige Züge: ★★ ab ${a}, ★★★ ab ${b}`,
+  "stars.left": (n) => `Übrige Züge: ${n}`,
 };
